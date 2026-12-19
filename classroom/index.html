@@ -555,45 +555,31 @@
       border-bottom: 1px solid var(--border);
     }
 
-    /* Complex / Other Side Cluster */
-    .other-cluster {
-      width: 170px;
-      flex-shrink: 0;
-      border-left: 1px dashed var(--border-strong);
-      padding-left: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .btn.room-lock-active {
+      background: var(--crimson-soft);
+      border-color: #EFA8A5;
+      color: var(--crimson);
     }
-    .other-cluster-title {
-      font-size: 11px;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-      color: var(--ink-muted);
+    .btn.room-lock-active:hover { background: #F9D2D0; }
+    .join-card.room-locked .qr-wrap {
+      opacity: 0.38;
+      filter: grayscale(0.6);
+      transition: opacity 0.2s ease;
     }
-    .other-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      overflow-y: auto;
-      max-height: 200px;
-    }
-    .other-item {
-      display: flex;
+    .room-locked-note {
+      display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 4px 6px;
-      border-radius: 9px;
-      background: var(--surface-muted);
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--crimson-soft);
+      border: 1px solid #EFA8A5;
+      color: var(--crimson);
       font-size: 11.5px;
+      text-align: center;
     }
-    .other-val {
-      color: var(--ink);
-      font-variant-numeric: tabular-nums;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .room-locked-note[hidden] { display: none !important; }
 
     /* Student Initial Circles */
     .student-dot {
@@ -1195,6 +1181,7 @@
 
       <div class="toolbar-actions">
         <button id="toggleQrBtn" class="btn" type="button">Hide QR</button>
+        <button id="toggleRoomLockBtn" class="btn" type="button" title="Block new students from joining (existing students can still reconnect)">Lock Room</button>
         <button id="toggleHideValuesBtn" class="btn" type="button" title="Hide numeric values to prevent copying">Hide Values</button>
         <button id="toggleFreezeBtn" class="btn" type="button" title="Freeze current submissions on screen">Freeze</button>
         <button id="toggleAliasesBtn" class="btn" type="button" title="Replace student names with famous mathematician/scientist aliases">Aliases</button>
@@ -1216,6 +1203,7 @@
         </div>
 
         <div id="qrWrap" class="qr-wrap" aria-label="Classroom QR code"></div>
+        <div id="roomLockedNote" class="room-locked-note" hidden>🔒 Room locked · Existing students can reconnect</div>
 
         <div id="codeBox" class="code-row" role="button" tabindex="0" title="Click to copy room code">
           <span class="code-label">Code</span>
@@ -1283,11 +1271,6 @@
             <svg id="densitySvg" class="density-svg" preserveAspectRatio="none"></svg>
             <div id="bucketsRow" class="buckets-row"></div>
           </div>
-
-          <aside id="otherCluster" class="other-cluster" hidden>
-            <div class="other-cluster-title">Complex / Other</div>
-            <div id="otherList" class="other-list"></div>
-          </aside>
         </div>
 
         <div class="pending-tray">
@@ -1351,31 +1334,9 @@
         <span style="font-size:11.5px;color:var(--ink-subtle);">Students connected to this room are automatically switched and restricted to the checked models. Disconnect unlocks all models.</span>
       </div>
 
-      <div class="modal-divider"></div>
-
-      <div class="field" style="gap:10px;">
-        <label style="font-size:13px;color:var(--ink);">Signaling Server</label>
-        <div class="field-row">
-          <div class="field">
-            <label for="peerHostInput">PeerJS Host (blank = default 0.peerjs.com)</label>
-            <input id="peerHostInput" type="text" placeholder="0.peerjs.com" />
-          </div>
-          <div class="field">
-            <label for="peerPortInput">Port</label>
-            <input id="peerPortInput" type="number" placeholder="443" />
-          </div>
-        </div>
-        <div class="field">
-          <label for="peerPathInput">Path</label>
-          <input id="peerPathInput" type="text" placeholder="/" />
-        </div>
-      </div>
       <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;padding-top:4px;">
         <button id="copyJoinLinkBtn" class="btn" type="button">Copy Join Link</button>
-        <div style="display:flex;gap:8px;">
-          <button id="resetServerBtn" class="btn" type="button">Reset Default</button>
-          <button id="applyServerBtn" class="btn primary" type="button">Save &amp; Reconnect</button>
-        </div>
+        <button id="doneSettingsBtn" class="btn primary" type="button">Done</button>
       </div>
     </div>
   </div>
@@ -1783,6 +1744,8 @@
         frozenQueuedCount: 0,
         pseudonymMode: false,
         aliasMap: new Map(),       // studentId -> { name, initials }
+        roomLocked: false,
+        knownStudentIds: new Set(),
         allowedModels: [...DEFAULT_ALLOWED_MODELS],
         tolerance: "4sf",          // "exact" | "3sf" | "4sf" | "2dp"
         clusterMaxDots: 8,         // 0 = Count only, 4, 8, 999 = All
@@ -1798,18 +1761,12 @@
         peer: null,
         connectionStatus: "connecting", // "connecting" | "live" | "error" | "offline"
         statusMessage: "Starting room…",
-        customHost: "",
-        customPort: "",
-        customPath: "",
         toastTimer: null,
       };
 
-      // Restore optional saved server & display settings
+      // Restore optional saved display settings
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-        if (saved.customHost) state.customHost = saved.customHost;
-        if (saved.customPort) state.customPort = saved.customPort;
-        if (saved.customPath) state.customPath = saved.customPath;
         if (typeof saved.clusterMaxDots === "number") state.clusterMaxDots = saved.clusterMaxDots;
         if (typeof saved.showKeystrokeArc === "boolean") state.showKeystrokeArc = saved.showKeystrokeArc;
         if (Array.isArray(saved.allowedModels)) {
@@ -1830,6 +1787,8 @@
         modelLockChip: document.getElementById("modelLockChip"),
         compactCodeChip: document.getElementById("compactCodeChip"),
         toggleQrBtn: document.getElementById("toggleQrBtn"),
+        toggleRoomLockBtn: document.getElementById("toggleRoomLockBtn"),
+        roomLockedNote: document.getElementById("roomLockedNote"),
         toggleHideValuesBtn: document.getElementById("toggleHideValuesBtn"),
         toggleFreezeBtn: document.getElementById("toggleFreezeBtn"),
         toggleAliasesBtn: document.getElementById("toggleAliasesBtn"),
@@ -1858,8 +1817,6 @@
         chartStage: document.getElementById("chartStage"),
         densitySvg: document.getElementById("densitySvg"),
         bucketsRow: document.getElementById("bucketsRow"),
-        otherCluster: document.getElementById("otherCluster"),
-        otherList: document.getElementById("otherList"),
         pendingTitle: document.getElementById("pendingTitle"),
         pendingDots: document.getElementById("pendingDots"),
         selectedChip: document.getElementById("selectedChip"),
@@ -1873,12 +1830,8 @@
         modelLockGrid: document.getElementById("modelLockGrid"),
         presetDseBtn: document.getElementById("presetDseBtn"),
         presetAllModelsBtn: document.getElementById("presetAllModelsBtn"),
-        peerHostInput: document.getElementById("peerHostInput"),
-        peerPortInput: document.getElementById("peerPortInput"),
-        peerPathInput: document.getElementById("peerPathInput"),
         copyJoinLinkBtn: document.getElementById("copyJoinLinkBtn"),
-        resetServerBtn: document.getElementById("resetServerBtn"),
-        applyServerBtn: document.getElementById("applyServerBtn"),
+        doneSettingsBtn: document.getElementById("doneSettingsBtn"),
         toast: document.getElementById("toast"),
       };
 
@@ -1903,11 +1856,6 @@
       function buildJoinURL() {
         const params = new URLSearchParams();
         params.set("room", state.roomCode);
-        if (state.customHost.trim()) params.set("host", state.customHost.trim());
-        if (state.customPort.trim()) params.set("port", state.customPort.trim());
-        if (state.customPath.trim() && state.customPath.trim() !== "/") {
-          params.set("path", state.customPath.trim());
-        }
         return `https://cal-fx.com/join/?${params.toString()}`;
       }
 
@@ -2020,14 +1968,147 @@
       function persistSettings() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            customHost: state.customHost,
-            customPort: state.customPort,
-            customPath: state.customPath,
             clusterMaxDots: state.clusterMaxDots,
             showKeystrokeArc: state.showKeystrokeArc,
             allowedModels: state.allowedModels,
           }));
         } catch (_) {}
+      }
+
+      // Unified answer classification & numeric sort metrics (real, complex |z|, vector ‖v‖, matrix det / Frobenius norm)
+      function parseComplexString(raw) {
+        const s = String(raw || "").replace(/\s+/g, "").replace(/−/g, "-");
+        if (!s) return null;
+        const polar = s.match(/^([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)∠([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)$/);
+        if (polar) {
+          const r = Number(polar[1]);
+          const theta = Number(polar[2]) * Math.PI / 180;
+          if (!Number.isFinite(r) || !Number.isFinite(theta)) return null;
+          return { re: r * Math.cos(theta), im: r * Math.sin(theta), abs: Math.abs(r) };
+        }
+        if (!s.includes("i")) return null;
+        // Pure imaginary e.g. "3i", "-i", "+2.5i"
+        const pure = s.match(/^([+-]?(?:\d+\.?\d*|\.\d+)?(?:[eE][+-]?\d+)?)i$/);
+        if (pure) {
+          const coef = (pure[1] === "" || pure[1] === "+") ? 1 : (pure[1] === "-" ? -1 : Number(pure[1]));
+          if (!Number.isFinite(coef)) return null;
+          return { re: 0, im: coef, abs: Math.abs(coef) };
+        }
+        // Rectangular a+bi / a-bi
+        const rect = s.match(/^([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)([+-](?:\d+\.?\d*|\.\d+)?(?:[eE][+-]?\d+)?)i$/);
+        if (rect) {
+          const re = Number(rect[1]);
+          const imStr = rect[2];
+          const im = (imStr === "+") ? 1 : (imStr === "-" ? -1 : Number(imStr));
+          if (!Number.isFinite(re) || !Number.isFinite(im)) return null;
+          return { re, im, abs: Math.hypot(re, im) };
+        }
+        return null;
+      }
+
+      function matrixDeterminant(rows) {
+        const n = rows.length;
+        if (n === 1) return rows[0][0];
+        if (n === 2) return rows[0][0] * rows[1][1] - rows[0][1] * rows[1][0];
+        let det = 0;
+        for (let c = 0; c < n; c++) {
+          const sub = rows.slice(1).map((r) => r.filter((_, j) => j !== c));
+          det += ((c % 2 === 0) ? 1 : -1) * rows[0][c] * matrixDeterminant(sub);
+        }
+        return det;
+      }
+
+      function parseMatrixString(raw) {
+        const s = String(raw || "").trim().replace(/−/g, "-");
+        if (!s.startsWith("[") || !s.endsWith("]")) return null;
+        if (!s.includes("],[") && !s.includes("];[") && !s.includes("], [")) {
+          // Try single-row matrix? Treated as vector below unless semicolon-separated
+          if (!s.includes(";")) return null;
+        }
+        const inner = s.slice(1, -1).trim();
+        let rowStrings;
+        if (inner.includes("],[") || inner.includes("], [")) {
+          rowStrings = inner.split(/\],\s*\[/).map((r) => r.replace(/^\[|\]$/g, "").trim());
+        } else {
+          rowStrings = inner.split(";").map((r) => r.replace(/^\[|\]$/g, "").trim());
+        }
+        const rows = [];
+        for (const rs of rowStrings) {
+          const nums = rs.split(/[\s,]+/).filter(Boolean).map(Number);
+          if (nums.length === 0 || nums.some((n) => !Number.isFinite(n))) return null;
+          rows.push(nums);
+        }
+        const cols = rows[0].length;
+        if (rows.some((r) => r.length !== cols)) return null;
+        const flat = rows.flat();
+        const metric = (rows.length === cols && rows.length <= 4)
+          ? matrixDeterminant(rows)
+          : Math.sqrt(flat.reduce((acc, v) => acc + v * v, 0));
+        return { rows: rows.length, cols, flat, metric };
+      }
+
+      function parseVectorString(raw) {
+        const s = String(raw || "").trim().replace(/−/g, "-");
+        if (!((s.startsWith("[") && s.endsWith("]")) || (s.startsWith("(") && s.endsWith(")")))) return null;
+        const inner = s.slice(1, -1).trim();
+        if (!inner || !inner.includes(",")) return null;
+        const comps = inner.split(",").map((p) => Number(p.trim()));
+        if (comps.length < 2 || comps.some((n) => !Number.isFinite(n))) return null;
+        return { comps, length: Math.hypot(...comps) };
+      }
+
+      function classifyAnswer(student, tol) {
+        const hasServerSort = typeof student.sortValue === "number" && Number.isFinite(student.sortValue);
+        const formatted = String(student.ansFormatted ?? "").trim();
+
+        if (!student.isComplex && typeof student.numericAns === "number" && Number.isFinite(student.numericAns)) {
+          const roundedKey = sigFigKey(student.numericAns, tol) || String(student.numericAns);
+          return {
+            key: `real:${roundedKey}`,
+            sortValue: Number(roundedKey),
+            label: formatBucketValue(Number(roundedKey), tol),
+            kind: "real",
+          };
+        }
+
+        const c = parseComplexString(formatted);
+        if (c) {
+          const reKey = sigFigKey(c.re, tol) || String(c.re);
+          const imKey = sigFigKey(c.im, tol) || String(c.im);
+          return {
+            key: `cmplx:${reKey}:${imKey}`,
+            sortValue: hasServerSort ? student.sortValue : c.abs,
+            label: formatted,
+            kind: "complex",
+          };
+        }
+
+        const mat = parseMatrixString(formatted);
+        if (mat) {
+          return {
+            key: `mat:${mat.rows}x${mat.cols}:${mat.flat.map((v) => sigFigKey(v, tol) || String(v)).join(",")}`,
+            sortValue: hasServerSort ? student.sortValue : mat.metric,
+            label: formatted,
+            kind: "matrix",
+          };
+        }
+
+        const vec = parseVectorString(formatted);
+        if (vec) {
+          return {
+            key: `vec:${vec.comps.map((v) => sigFigKey(v, tol) || String(v)).join(",")}`,
+            sortValue: hasServerSort ? student.sortValue : vec.length,
+            label: formatted,
+            kind: "vector",
+          };
+        }
+
+        return {
+          key: `other:${formatted || "—"}`,
+          sortValue: hasServerSort ? student.sortValue : Number.POSITIVE_INFINITY,
+          label: formatted || "—",
+          kind: student.ansKind || "other",
+        };
       }
 
       function ensureAlias(studentId) {
@@ -2330,6 +2411,11 @@
         el.toggleQrBtn.textContent = state.qrCollapsed ? "Show QR" : "Hide QR";
         el.toggleQrBtn.classList.toggle("active", state.qrCollapsed);
 
+        el.toggleRoomLockBtn.textContent = state.roomLocked ? "🔒 Room Locked" : "Lock Room";
+        el.toggleRoomLockBtn.classList.toggle("room-lock-active", state.roomLocked);
+        el.joinCard.classList.toggle("room-locked", state.roomLocked);
+        el.roomLockedNote.hidden = !state.roomLocked;
+
         el.toggleHideValuesBtn.textContent = state.hideValues ? "Reveal Values" : "Hide Values";
         el.toggleHideValuesBtn.classList.toggle("blind-active", state.hideValues);
 
@@ -2389,27 +2475,28 @@
         const domAngle = dominantAngleUnit(submitted);
         const maxClassKeys = submitted.reduce((m, s) => Math.max(m, s.keystrokes || 0), 24);
 
-        const realSubmitted = [];
-        const otherSubmitted = [];
-        for (const s of submitted) {
-          if (!s.isComplex && typeof s.numericAns === "number" && Number.isFinite(s.numericAns)) {
-            realSubmitted.push(s);
-          } else {
-            otherSubmitted.push(s);
-          }
-        }
-
-        // Group real answers by tolerance
+        // Single unified distribution for all answers (real, complex by |z|, vector by ‖v‖, matrix by det/norm)
         const map = new Map();
-        for (const s of realSubmitted) {
-          const key = sigFigKey(s.numericAns, state.tolerance);
-          if (!key) { otherSubmitted.push(s); continue; }
-          if (!map.has(key)) {
-            map.set(key, { key, value: Number(key), label: formatBucketValue(Number(key), state.tolerance), students: [] });
+        for (const s of submitted) {
+          const info = classifyAnswer(s, state.tolerance);
+          if (!map.has(info.key)) {
+            map.set(info.key, {
+              key: info.key,
+              sortValue: info.sortValue,
+              label: info.label,
+              kind: info.kind,
+              students: [],
+            });
           }
-          map.get(key).students.push(s);
+          map.get(info.key).students.push(s);
         }
-        const buckets = Array.from(map.values()).sort((a, b) => a.value - b.value);
+        const buckets = Array.from(map.values()).sort((a, b) => {
+          const af = Number.isFinite(a.sortValue);
+          const bf = Number.isFinite(b.sortValue);
+          if (af && bf && a.sortValue !== b.sortValue) return a.sortValue - b.sortValue;
+          if (af !== bf) return af ? -1 : 1;
+          return a.key.localeCompare(b.key);
+        });
         currentClusterBuckets = new Map(buckets.map((b) => [b.key, b]));
 
         // Peak detection (hidden when Hide Values is active)
@@ -2552,35 +2639,6 @@
             el.bucketsRow.appendChild(col);
           });
           requestAnimationFrame(() => drawDensityCurve(buckets));
-        }
-
-        // Complex / Other cluster
-        if (otherSubmitted.length > 0) {
-          el.otherCluster.hidden = false;
-          el.otherList.innerHTML = "";
-          for (const s of otherSubmitted) {
-            const idInfo = displayIdentity(s);
-            const isSelected = state.selectedIds.includes(s.id);
-            const row = document.createElement("div");
-            row.className = "other-item";
-            const dot = document.createElement("button");
-            dot.type = "button";
-            dot.dataset.studentId = s.id;
-            dot.className = `student-dot${isSelected ? " selected" : ""}`;
-            dot.style.width = "28px";
-            dot.style.height = "28px";
-            dot.style.fontSize = "10px";
-            dot.textContent = idInfo.initials;
-            dot.addEventListener("click", () => toggleStudentSelection(s.id));
-            const val = document.createElement("span");
-            val.className = `other-val${state.hideValues ? " blind-blur" : ""}`;
-            val.textContent = s.ansFormatted || "—";
-            row.appendChild(dot);
-            row.appendChild(val);
-            el.otherList.appendChild(row);
-          }
-        } else {
-          el.otherCluster.hidden = true;
         }
 
         // Pending tray
@@ -2761,6 +2819,16 @@
 
         if (msg.type === "join") {
           const sid = String(msg.studentId || conn.peer);
+          const isKnown = state.knownStudentIds.has(sid);
+          if (state.roomLocked && !isKnown) {
+            try {
+              conn.send({ type: "rejected", reason: "room_locked", message: "This classroom is locked by the teacher." });
+            } catch (_) {}
+            window.setTimeout(() => { try { conn.close(); } catch (_) {} }, 150);
+            showToast("Blocked new join (room is locked)");
+            return;
+          }
+          state.knownStudentIds.add(sid);
           state.connections.set(conn.peer, { conn, studentId: sid });
           const existing = state.liveStudents.get(sid);
           state.liveStudents.set(sid, {
@@ -2769,6 +2837,8 @@
             name: String(msg.name || ""),
             submitted: existing ? existing.submitted : false,
             numericAns: existing ? existing.numericAns : null,
+            sortValue: existing ? existing.sortValue : null,
+            ansKind: existing ? existing.ansKind : "",
             isComplex: existing ? existing.isComplex : false,
             ansFormatted: existing ? existing.ansFormatted : "",
             angleUnit: String(msg.angleUnit || "DEG"),
@@ -2778,6 +2848,9 @@
             steps: existing ? existing.steps : [],
             updatedAt: Date.now(),
           });
+          if (state.roomLocked && isKnown) {
+            showToast(`Reconnected: ${displayIdentity(state.liveStudents.get(sid)).initials}`);
+          }
           try {
             const alias = state.pseudonymMode ? ensureAlias(sid) : null;
             conn.send({
@@ -2804,9 +2877,20 @@
 
         if (msg.type === "update") {
           const sid = String(msg.studentId || conn.peer);
+          if (state.roomLocked && !state.knownStudentIds.has(sid)) {
+            try {
+              conn.send({ type: "rejected", reason: "room_locked", message: "This classroom is locked by the teacher." });
+            } catch (_) {}
+            window.setTimeout(() => { try { conn.close(); } catch (_) {} }, 150);
+            return;
+          }
+          state.knownStudentIds.add(sid);
           state.connections.set(conn.peer, { conn, studentId: sid });
           const numericAns = (typeof msg.numericAns === "number" && Number.isFinite(msg.numericAns))
             ? msg.numericAns
+            : null;
+          const sortValue = (typeof msg.sortValue === "number" && Number.isFinite(msg.sortValue))
+            ? msg.sortValue
             : null;
           state.liveStudents.set(sid, {
             id: sid,
@@ -2814,6 +2898,8 @@
             name: String(msg.name || ""),
             submitted: true,
             numericAns,
+            sortValue,
+            ansKind: String(msg.ansKind || ""),
             isComplex: Boolean(msg.isComplex) || numericAns === null,
             ansFormatted: String(msg.ansFormatted ?? (numericAns !== null ? numericAns : "")),
             angleUnit: String(msg.angleUnit || "DEG"),
@@ -2862,15 +2948,7 @@
         }
 
         const peerId = `calfx-room-${stripRoomCode(state.roomCode)}`;
-        const opts = { debug: 0 };
-        if (state.customHost.trim()) {
-          opts.host = state.customHost.trim();
-          opts.secure = true;
-          if (state.customPort.trim()) opts.port = Number(state.customPort.trim());
-          if (state.customPath.trim()) opts.path = state.customPath.trim();
-        }
-
-        const peer = new window.Peer(peerId, opts);
+        const peer = new window.Peer(peerId, { debug: 0 });
         state.peer = peer;
 
         peer.on("open", () => {
@@ -2912,6 +2990,12 @@
       el.toggleQrBtn.addEventListener("click", () => {
         state.qrCollapsed = !state.qrCollapsed;
         render();
+      });
+
+      el.toggleRoomLockBtn.addEventListener("click", () => {
+        state.roomLocked = !state.roomLocked;
+        renderToolbar();
+        showToast(state.roomLocked ? "Room locked — existing students can still reconnect" : "Room unlocked for new students");
       });
 
       el.compactCodeChip.addEventListener("click", () => {
@@ -3081,6 +3165,8 @@
       el.regenRoomBtn.addEventListener("click", () => {
         state.roomCode = generateRoomCode();
         state.liveStudents.clear();
+        state.knownStudentIds.clear();
+        state.roomLocked = false;
         state.selectedIds = [];
         state.frozen = false;
         state.frozenSnapshot = null;
@@ -3146,9 +3232,6 @@
       // Settings modal & Model Lock
       function openSettingsModal() {
         syncModelLockUI();
-        el.peerHostInput.value = state.customHost;
-        el.peerPortInput.value = state.customPort;
-        el.peerPathInput.value = state.customPath;
         el.settingsModal.classList.add("open");
       }
       el.settingsBtn.addEventListener("click", openSettingsModal);
@@ -3193,28 +3276,14 @@
         showToast("All 4 calculator models unlocked");
       });
       el.closeSettingsBtn.addEventListener("click", () => el.settingsModal.classList.remove("open"));
+      el.doneSettingsBtn.addEventListener("click", () => el.settingsModal.classList.remove("open"));
       el.settingsModal.addEventListener("click", (e) => {
         if (e.target === el.settingsModal) el.settingsModal.classList.remove("open");
       });
       el.copyJoinLinkBtn.addEventListener("click", () => {
         const url = buildJoinURL();
         navigator.clipboard?.writeText(url).catch(() => {});
-        showToast("Copied calfx://join link");
-      });
-      el.resetServerBtn.addEventListener("click", () => {
-        el.peerHostInput.value = "";
-        el.peerPortInput.value = "";
-        el.peerPathInput.value = "/";
-      });
-      el.applyServerBtn.addEventListener("click", () => {
-        state.customHost = el.peerHostInput.value.trim();
-        state.customPort = el.peerPortInput.value.trim();
-        state.customPath = el.peerPathInput.value.trim();
-        persistSettings();
-        el.settingsModal.classList.remove("open");
-        renderJoinCard();
-        startPeerHost();
-        showToast("Reconnecting signaling server…");
+        showToast("Copied join link");
       });
 
       window.addEventListener("resize", () => {
