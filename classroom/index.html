@@ -168,23 +168,41 @@
       color: var(--ink);
     }
 
+    .compact-code-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--lcd-bg);
+      border: 1px solid var(--lcd-border);
+      color: var(--lcd-ink);
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .compact-code-chip:hover { background: #DCE4D7; }
+    .compact-code-chip[hidden] { display: none !important; }
+
     .toolbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 7px 13px;
+      gap: 5px;
+      padding: 6px 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--ink);
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
       transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
       white-space: nowrap;
@@ -196,6 +214,17 @@
       border-color: #DFBDA9;
       color: var(--terracotta);
     }
+    .btn.freeze-active {
+      background: var(--amber-soft);
+      border-color: #F5CE75;
+      color: #92400E;
+    }
+    .btn.freeze-active:hover { background: #FCEFC7; }
+    .btn.blind-active {
+      background: var(--lcd-bg);
+      border-color: var(--lcd-border);
+      color: var(--lcd-ink);
+    }
     .btn.primary {
       background: var(--terracotta);
       border-color: var(--terracotta);
@@ -203,11 +232,24 @@
     }
     .btn.primary:hover { background: #77360F; border-color: #77360F; }
     .btn-icon {
-      padding: 7px;
-      width: 34px;
-      height: 34px;
+      padding: 6px;
+      width: 32px;
+      height: 32px;
       justify-content: center;
     }
+    .btn-icon[hidden] { display: none !important; }
+    .frozen-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #92400E;
+      background: var(--amber-soft);
+      border: 1px solid #F5CE75;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .frozen-banner[hidden] { display: none !important; }
 
     /* Main Grid: Join Room + Ranked Ans */
     .top-grid {
@@ -475,17 +517,19 @@
     .bucket-stack {
       display: grid;
       grid-auto-flow: row;
-      gap: 5px;
+      gap: 10px;
       justify-items: center;
       align-items: end;
+      padding: 4px 4px 3px;
     }
     .bucket-stack.two-col {
       display: flex;
       flex-wrap: wrap-reverse;
       justify-content: center;
       align-content: flex-start;
-      width: 74px;
-      gap: 5px;
+      width: 88px;
+      gap: 10px;
+      padding: 4px 4px 3px;
     }
     .bucket-label {
       font-size: 12px;
@@ -569,8 +613,17 @@
       position: relative;
       padding: 0;
       flex-shrink: 0;
+      overflow: visible;
     }
     .student-dot:hover { transform: scale(1.09); z-index: 5; }
+    .dot-arc {
+      position: absolute;
+      inset: -4px;
+      width: calc(100% + 8px);
+      height: calc(100% + 8px);
+      pointer-events: none;
+      overflow: visible;
+    }
     .student-dot.angle-mismatch {
       background: var(--crimson-soft);
       color: var(--crimson);
@@ -598,6 +651,172 @@
       font-size: 10.5px;
     }
     .student-dot.pending:hover { transform: none; }
+
+    /* Count-only cluster bubble & bucket interactive labels */
+    .count-bubble {
+      min-width: 50px;
+      height: 50px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--neutral-circle);
+      color: var(--neutral-circle-ink);
+      font-size: 18px;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, box-shadow 0.14s ease;
+    }
+    .count-bubble:hover { transform: scale(1.06); }
+    .count-bubble.has-mismatch {
+      background: var(--crimson-soft);
+      border-color: #EFA8A5;
+      color: var(--crimson);
+    }
+    .count-bubble.has-selected {
+      border-color: var(--terracotta);
+      box-shadow: 0 0 0 2px rgba(154, 74, 24, 0.25);
+    }
+    .bucket-label-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      margin-top: 2px;
+    }
+    .bucket-label-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      padding: 2px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .bucket-label-btn:hover {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+    .bucket-label-btn.hidden-val {
+      background: var(--surface-muted);
+      border: 1px dashed var(--border-strong);
+      color: var(--ink);
+    }
+    .bucket-label-btn.peeked-val {
+      background: var(--amber-soft);
+      border: 1px solid #F5CE75;
+      color: #92400E;
+    }
+    .bucket-pick-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-subtle);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 1px 4px;
+      border-radius: 6px;
+      line-height: 1;
+    }
+    .bucket-pick-btn:hover {
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+    }
+
+    /* Cluster Members Popover */
+    .cluster-popover {
+      position: fixed;
+      z-index: 50;
+      min-width: 220px;
+      max-width: 280px;
+      max-height: 300px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cluster-popover.open { display: flex; }
+    .cluster-popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+    .cluster-popover-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+      max-height: 230px;
+    }
+    .cluster-member-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .cluster-member-btn:hover { background: var(--surface-muted); }
+    .cluster-member-btn.selected {
+      background: var(--terracotta-soft);
+      border-color: #DFBDA9;
+      color: var(--terracotta);
+    }
+    .cluster-member-meta {
+      font-size: 11px;
+      color: var(--ink-subtle);
+      white-space: nowrap;
+    }
+
+    /* Blurred / Peekable Values when Hide Values is active */
+    .blind-blur {
+      filter: blur(6px);
+      user-select: none;
+      transition: filter 0.18s ease;
+      cursor: pointer;
+      display: inline-block;
+    }
+    .blind-blur:hover {
+      filter: blur(3.5px);
+    }
+    .wf-ans-val.blind-wrap {
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 8px;
+      transition: background 0.14s ease;
+    }
+    .wf-ans-val.blind-wrap:hover { background: var(--surface-muted); }
+    .lcd-res.blind-wrap {
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 0 3px;
+    }
+    .peek-hint {
+      font-size: 10.5px;
+      color: var(--ink-subtle);
+      margin-left: 6px;
+    }
 
     /* Not submitted tray */
     .pending-tray {
@@ -903,12 +1122,17 @@
           <span id="statusText">Starting room…</span>
         </span>
         <span id="roundBadge" class="round-badge">Q1</span>
+        <button id="compactCodeChip" class="compact-code-chip" type="button" title="Click to copy room code" hidden>Code: 4B-928</button>
       </div>
 
       <div class="toolbar-actions">
         <button id="toggleQrBtn" class="btn" type="button">Hide QR</button>
-        <button id="toggleNamesBtn" class="btn" type="button">Show Names</button>
-        <button id="toggleDemoBtn" class="btn" type="button">Demo Class</button>
+        <button id="toggleHideValuesBtn" class="btn" type="button" title="Hide numeric values to prevent copying">Hide Values</button>
+        <button id="toggleFreezeBtn" class="btn" type="button" title="Freeze current submissions on screen">Freeze</button>
+        <button id="toggleAliasesBtn" class="btn" type="button" title="Replace student names with famous mathematician/scientist aliases">Aliases</button>
+        <button id="shuffleAliasesBtn" class="btn btn-icon" type="button" title="Shuffle aliases" aria-label="Shuffle aliases" hidden>↻</button>
+        <button id="toggleNamesBtn" class="btn" type="button">Names</button>
+        <button id="toggleDemoBtn" class="btn" type="button">Demo</button>
         <button id="newQuestionBtn" class="btn primary" type="button">New Question</button>
         <button id="settingsBtn" class="btn btn-icon" type="button" title="Server & Room Settings" aria-label="Settings">⚙</button>
       </div>
@@ -943,10 +1167,14 @@
         </div>
 
         <div class="ranked-controls-row">
-          <button id="filterBtn" class="filter-btn" type="button">
-            <span>Filter:</span>
-            <strong id="filterSummary" style="font-weight:400;color:var(--ink);">4 s.f.</strong>
-          </button>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button id="filterBtn" class="filter-btn" type="button">
+              <span>Display:</span>
+              <strong id="filterSummary" style="font-weight:400;color:var(--ink);">4 s.f. · 8</strong>
+            </button>
+            <button id="simulateMoveBtn" class="filter-btn" type="button" title="Preview live dot movement animation" hidden>Simulate Move</button>
+          </div>
+          <span id="frozenBanner" class="frozen-banner" hidden>Paused · live updates queued</span>
 
           <div id="filterPopover" class="filter-popover">
             <div>
@@ -958,9 +1186,22 @@
                 <button class="seg-btn" data-tol="2dp" type="button">2 d.p.</button>
               </div>
             </div>
+            <div>
+              <div class="popover-label">Dots per cluster</div>
+              <div class="seg-group" id="clusterLimitGroup">
+                <button class="seg-btn" data-limit="0" type="button">Count</button>
+                <button class="seg-btn" data-limit="4" type="button">4</button>
+                <button class="seg-btn active" data-limit="8" type="button">8</button>
+                <button class="seg-btn" data-limit="999" type="button">All</button>
+              </div>
+            </div>
             <label class="check-row">
               <span>Show density curve</span>
               <input id="curveToggle" type="checkbox" checked />
+            </label>
+            <label class="check-row">
+              <span>Show keystroke arc</span>
+              <input id="arcToggle" type="checkbox" checked />
             </label>
             <label class="check-row">
               <span>Highlight RAD/GRA mismatch</span>
@@ -1034,6 +1275,14 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <div id="clusterPopover" class="cluster-popover" role="dialog" aria-label="Students in cluster">
+    <div class="cluster-popover-head">
+      <span id="clusterPopoverTitle">Cluster</span>
+      <button id="clusterPopoverAutoBtn" type="button" style="border:none;background:none;color:var(--terracotta);cursor:pointer;font-size:11.5px;padding:0;">Compare diverse</button>
+    </div>
+    <div id="clusterPopoverList" class="cluster-popover-list"></div>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -1357,19 +1606,82 @@
       const STORAGE_KEY = "calfx.classroom.teacher.v1";
       const ROOM_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 
+      const MATHEMATICIAN_ALIASES = [
+        { name: "Euler", initials: "EU" },
+        { name: "Gauss", initials: "GA" },
+        { name: "Ada", initials: "AD" },
+        { name: "Noether", initials: "NO" },
+        { name: "Pascal", initials: "PA" },
+        { name: "Newton", initials: "NE" },
+        { name: "Turing", initials: "TU" },
+        { name: "Curie", initials: "CU" },
+        { name: "Ramanujan", initials: "RA" },
+        { name: "Hypatia", initials: "HY" },
+        { name: "Fermat", initials: "FE" },
+        { name: "Galois", initials: "GL" },
+        { name: "Euclid", initials: "EC" },
+        { name: "Archimedes", initials: "AR" },
+        { name: "Fibonacci", initials: "FI" },
+        { name: "Descartes", initials: "DE" },
+        { name: "Leibniz", initials: "LE" },
+        { name: "Riemann", initials: "RI" },
+        { name: "Hilbert", initials: "HI" },
+        { name: "Lagrange", initials: "LA" },
+        { name: "Laplace", initials: "LP" },
+        { name: "Cantor", initials: "CA" },
+        { name: "Gödel", initials: "GO" },
+        { name: "Kovalevskaya", initials: "KO" },
+        { name: "Mirzakhani", initials: "MI" },
+        { name: "Germain", initials: "GE" },
+        { name: "Maxwell", initials: "MA" },
+        { name: "Faraday", initials: "FA" },
+        { name: "Planck", initials: "PL" },
+        { name: "Bohr", initials: "BO" },
+        { name: "Kepler", initials: "KE" },
+        { name: "Bernoulli", initials: "BE" },
+        { name: "Fourier", initials: "FO" },
+        { name: "Jacobi", initials: "JA" },
+        { name: "Cauchy", initials: "CH" },
+        { name: "Venn", initials: "VE" },
+        { name: "Nash", initials: "NA" },
+        { name: "Shannon", initials: "SH" },
+        { name: "Hardy", initials: "HA" },
+        { name: "Erdős", initials: "ER" },
+        { name: "Polya", initials: "PO" },
+        { name: "Bayes", initials: "BA" },
+        { name: "Markov", initials: "MK" },
+        { name: "Pythagoras", initials: "PY" },
+        { name: "Thales", initials: "TH" },
+        { name: "Al-Khwarizmi", initials: "AK" },
+        { name: "Zu Chongzhi", initials: "ZC" },
+        { name: "Liu Hui", initials: "LH" },
+      ];
+
       const state = {
         roomCode: generateRoomCode(),
         round: 1,
         demoMode: false,
         showNames: false,
         qrCollapsed: false,
-        tolerance: "4sf", // "exact" | "3sf" | "4sf" | "2dp"
+        hideValues: false,
+        peekedBucketKeys: new Set(),
+        peekedCardIds: new Set(),
+        frozen: false,
+        frozenSnapshot: null,
+        frozenQueuedCount: 0,
+        pseudonymMode: false,
+        aliasMap: new Map(),       // studentId -> { name, initials }
+        tolerance: "4sf",          // "exact" | "3sf" | "4sf" | "2dp"
+        clusterMaxDots: 8,         // 0 = Count only, 4, 8, 999 = All
         showCurve: true,
+        showKeystrokeArc: true,
         highlightAngleMismatch: true,
         selectedIds: [],
         liveStudents: new Map(),   // studentId -> student object
         connections: new Map(),    // peerId -> { conn, studentId }
         demoStudents: [],
+        demoSimStep: 0,
+        openClusterKey: null,
         peer: null,
         connectionStatus: "connecting", // "connecting" | "live" | "error" | "offline"
         statusMessage: "Starting room…",
@@ -1379,12 +1691,14 @@
         toastTimer: null,
       };
 
-      // Restore optional saved server settings
+      // Restore optional saved server & display settings
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
         if (saved.customHost) state.customHost = saved.customHost;
         if (saved.customPort) state.customPort = saved.customPort;
         if (saved.customPath) state.customPath = saved.customPath;
+        if (typeof saved.clusterMaxDots === "number") state.clusterMaxDots = saved.clusterMaxDots;
+        if (typeof saved.showKeystrokeArc === "boolean") state.showKeystrokeArc = saved.showKeystrokeArc;
       } catch (_) {}
 
       const qs = new URLSearchParams(window.location.search);
@@ -1396,7 +1710,12 @@
         statusPill: document.getElementById("statusPill"),
         statusText: document.getElementById("statusText"),
         roundBadge: document.getElementById("roundBadge"),
+        compactCodeChip: document.getElementById("compactCodeChip"),
         toggleQrBtn: document.getElementById("toggleQrBtn"),
+        toggleHideValuesBtn: document.getElementById("toggleHideValuesBtn"),
+        toggleFreezeBtn: document.getElementById("toggleFreezeBtn"),
+        toggleAliasesBtn: document.getElementById("toggleAliasesBtn"),
+        shuffleAliasesBtn: document.getElementById("shuffleAliasesBtn"),
         toggleNamesBtn: document.getElementById("toggleNamesBtn"),
         toggleDemoBtn: document.getElementById("toggleDemoBtn"),
         newQuestionBtn: document.getElementById("newQuestionBtn"),
@@ -1410,9 +1729,13 @@
         rankedStats: document.getElementById("rankedStats"),
         filterBtn: document.getElementById("filterBtn"),
         filterSummary: document.getElementById("filterSummary"),
+        simulateMoveBtn: document.getElementById("simulateMoveBtn"),
+        frozenBanner: document.getElementById("frozenBanner"),
         filterPopover: document.getElementById("filterPopover"),
         toleranceGroup: document.getElementById("toleranceGroup"),
+        clusterLimitGroup: document.getElementById("clusterLimitGroup"),
         curveToggle: document.getElementById("curveToggle"),
+        arcToggle: document.getElementById("arcToggle"),
         angleHighlightToggle: document.getElementById("angleHighlightToggle"),
         chartStage: document.getElementById("chartStage"),
         densitySvg: document.getElementById("densitySvg"),
@@ -1423,6 +1746,10 @@
         pendingDots: document.getElementById("pendingDots"),
         selectedChip: document.getElementById("selectedChip"),
         workflowsGrid: document.getElementById("workflowsGrid"),
+        clusterPopover: document.getElementById("clusterPopover"),
+        clusterPopoverTitle: document.getElementById("clusterPopoverTitle"),
+        clusterPopoverAutoBtn: document.getElementById("clusterPopoverAutoBtn"),
+        clusterPopoverList: document.getElementById("clusterPopoverList"),
         settingsModal: document.getElementById("settingsModal"),
         closeSettingsBtn: document.getElementById("closeSettingsBtn"),
         peerHostInput: document.getElementById("peerHostInput"),
@@ -1552,9 +1879,254 @@
         ];
       }
 
-      function activeStudents() {
+      function rawActiveStudents() {
         if (state.demoMode) return state.demoStudents;
         return Array.from(state.liveStudents.values());
+      }
+
+      function activeStudents() {
+        if (state.frozen && state.frozenSnapshot) return state.frozenSnapshot;
+        return rawActiveStudents();
+      }
+
+      function cloneStudents(list) {
+        return list.map((s) => ({
+          ...s,
+          steps: Array.isArray(s.steps) ? s.steps.map((st) => ({ ...st })) : [],
+        }));
+      }
+
+      function persistSettings() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            customHost: state.customHost,
+            customPort: state.customPort,
+            customPath: state.customPath,
+            clusterMaxDots: state.clusterMaxDots,
+            showKeystrokeArc: state.showKeystrokeArc,
+          }));
+        } catch (_) {}
+      }
+
+      function ensureAlias(studentId) {
+        if (state.aliasMap.has(studentId)) return state.aliasMap.get(studentId);
+        const used = new Set(Array.from(state.aliasMap.values()).map((a) => a.initials));
+        const available = MATHEMATICIAN_ALIASES.filter((a) => !used.has(a.initials));
+        let chosen;
+        if (available.length > 0) {
+          chosen = available[Math.floor(Math.random() * available.length)];
+        } else {
+          const n = state.aliasMap.size + 1;
+          chosen = { name: `Scholar ${n}`, initials: String(n).slice(-2).padStart(2, "0") };
+        }
+        state.aliasMap.set(studentId, chosen);
+        return chosen;
+      }
+
+      function shuffleAliases() {
+        state.aliasMap.clear();
+        const ids = new Set([
+          ...rawActiveStudents().map((s) => s.id),
+          ...activeStudents().map((s) => s.id),
+        ]);
+        const pool = [...MATHEMATICIAN_ALIASES];
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        let idx = 0;
+        for (const id of ids) {
+          if (idx < pool.length) {
+            state.aliasMap.set(id, pool[idx++]);
+          } else {
+            ensureAlias(id);
+          }
+        }
+      }
+
+      function displayIdentity(student) {
+        if (state.pseudonymMode) {
+          const alias = ensureAlias(student.id);
+          return { initials: alias.initials, name: alias.name, isAlias: true };
+        }
+        return { initials: student.initials, name: student.name || "", isAlias: false };
+      }
+
+      function sendIdentityToStudent(conn, studentId) {
+        if (!conn || !conn.open) return;
+        try {
+          if (state.pseudonymMode) {
+            const alias = ensureAlias(studentId);
+            conn.send({
+              type: "identity",
+              pseudonymMode: true,
+              aliasName: alias.name,
+              aliasInitials: alias.initials,
+            });
+          } else {
+            conn.send({
+              type: "identity",
+              pseudonymMode: false,
+              aliasName: "",
+              aliasInitials: "",
+            });
+          }
+        } catch (_) {}
+      }
+
+      function broadcastIdentities() {
+        for (const entry of state.connections.values()) {
+          if (entry && entry.conn && entry.studentId) {
+            sendIdentityToStudent(entry.conn, entry.studentId);
+          }
+        }
+      }
+
+      function groupLabelForIndex(idx) {
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        if (idx < letters.length) return `Group ${letters[idx]}`;
+        return `Group ${idx + 1}`;
+      }
+
+      function buildArcSVG(keystrokes, maxKeys, isSelected, isMismatch) {
+        if (!state.showKeystrokeArc || !keystrokes || keystrokes <= 0) return "";
+        const denom = Math.max(24, maxKeys || 24);
+        const frac = Math.min(0.94, Math.max(0.16, keystrokes / denom));
+        const r = 18.5;
+        const c = 2 * Math.PI * r;
+        const dash = (c * frac).toFixed(2);
+        const trackColor = isSelected ? "rgba(154,74,24,0.22)" : "rgba(74,85,104,0.16)";
+        const arcColor = isMismatch ? "#C0392B" : (isSelected ? "#9A4A18" : "#64748B");
+        return `<svg class="dot-arc" viewBox="0 0 42 42" aria-hidden="true">
+          <circle cx="21" cy="21" r="${r}" fill="none" stroke="${trackColor}" stroke-width="2" />
+          <circle cx="21" cy="21" r="${r}" fill="none" stroke="${arcColor}" stroke-width="2.2" stroke-linecap="round"
+            stroke-dasharray="${dash} ${c.toFixed(2)}" transform="rotate(-90 21 21)" />
+        </svg>`;
+      }
+
+      function captureDotRects() {
+        const rects = new Map();
+        const nodes = document.querySelectorAll("[data-student-id]");
+        for (const node of nodes) {
+          rects.set(node.dataset.studentId, node.getBoundingClientRect());
+        }
+        return rects;
+      }
+
+      function animateDotFLIP(prevRects) {
+        if (!prevRects || prevRects.size === 0) return;
+        const nodes = document.querySelectorAll("[data-student-id]");
+        for (const node of nodes) {
+          const id = node.dataset.studentId;
+          const prev = prevRects.get(id);
+          const next = node.getBoundingClientRect();
+          if (!prev) {
+            node.style.transition = "none";
+            node.style.transform = "scale(0.65)";
+            node.style.opacity = "0.2";
+            requestAnimationFrame(() => {
+              node.style.transition = "transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease";
+              node.style.transform = "";
+              node.style.opacity = "";
+            });
+            continue;
+          }
+          const dx = prev.left - next.left;
+          const dy = prev.top - next.top;
+          if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+          node.style.transition = "none";
+          node.style.transform = `translate(${dx}px, ${dy}px)`;
+          node.style.zIndex = "8";
+          requestAnimationFrame(() => {
+            node.style.transition = "transform 460ms cubic-bezier(0.22, 1, 0.36, 1)";
+            node.style.transform = "translate(0px, 0px)";
+            window.setTimeout(() => {
+              node.style.zIndex = "";
+              node.style.transition = "";
+              node.style.transform = "";
+            }, 480);
+          });
+        }
+      }
+
+      function pickDiverseStudents(bucketStudents, maxCount = 3) {
+        if (!bucketStudents || bucketStudents.length === 0) return [];
+        const groups = new Map();
+        for (const s of bucketStudents) {
+          const steps = Array.isArray(s.steps) ? s.steps : [];
+          const usesAns = steps.some((st) => String(st.expr || "").includes("Ans")) ? 1 : 0;
+          const sig = `${steps.length}|${usesAns}|${s.angleUnit || "DEG"}`;
+          if (!groups.has(sig)) groups.set(sig, []);
+          groups.get(sig).push(s);
+        }
+        const picked = [];
+        const sortedGroups = Array.from(groups.values()).sort((a, b) => b.length - a.length);
+        for (const g of sortedGroups) {
+          if (picked.length >= maxCount) break;
+          picked.push(g[0]);
+        }
+        if (picked.length < maxCount) {
+          const remaining = bucketStudents
+            .filter((s) => !picked.some((p) => p.id === s.id))
+            .sort((a, b) => (b.keystrokes || 0) - (a.keystrokes || 0));
+          for (const s of remaining) {
+            if (picked.length >= maxCount) break;
+            picked.push(s);
+          }
+        }
+        return picked.map((s) => s.id);
+      }
+
+      let currentClusterBuckets = new Map();
+
+      function closeClusterPopover() {
+        el.clusterPopover.classList.remove("open");
+        state.openClusterKey = null;
+      }
+
+      function openClusterPopover(bucket, anchorEl, displayLabel) {
+        state.openClusterKey = bucket.key;
+        el.clusterPopoverTitle.textContent = `${displayLabel} (${bucket.students.length})`;
+        el.clusterPopoverList.innerHTML = "";
+        const domAngle = dominantAngleUnit(activeStudents().filter((s) => s.submitted));
+
+        for (const s of bucket.students) {
+          const idInfo = displayIdentity(s);
+          const isSelected = state.selectedIds.includes(s.id);
+          const isMismatch = state.highlightAngleMismatch && s.angleUnit && s.angleUnit !== domAngle;
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = `cluster-member-btn${isSelected ? " selected" : ""}`;
+          const namePart = idInfo.name ? ` · ${escapeHtml(idInfo.name)}` : "";
+          const keyPart = s.keystrokes > 0 ? `${s.keystrokes} keys` : "";
+          const warnPart = isMismatch ? ` · ${s.angleUnit}` : "";
+          row.innerHTML = `
+            <span><strong>${escapeHtml(idInfo.initials)}</strong>${namePart}</span>
+            <span class="cluster-member-meta">${escapeHtml(keyPart + warnPart)}${isSelected ? " ✓" : ""}</span>
+          `;
+          row.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleStudentSelection(s.id);
+            openClusterPopover(bucket, anchorEl, displayLabel);
+          });
+          el.clusterPopoverList.appendChild(row);
+        }
+
+        el.clusterPopoverAutoBtn.onclick = (e) => {
+          e.stopPropagation();
+          state.selectedIds = pickDiverseStudents(bucket.students, 3);
+          closeClusterPopover();
+          render();
+          showToast(`Comparing ${state.selectedIds.length} methods in ${displayLabel}`);
+        };
+
+        el.clusterPopover.classList.add("open");
+        const rect = anchorEl.getBoundingClientRect();
+        const popW = 240;
+        const left = Math.min(window.innerWidth - popW - 14, Math.max(12, rect.left + rect.width / 2 - popW / 2));
+        const top = Math.min(window.innerHeight - 260, Math.max(12, rect.bottom + 8));
+        el.clusterPopover.style.left = `${left}px`;
+        el.clusterPopover.style.top = `${top}px`;
       }
 
       function sigFigKey(num, tol) {
@@ -1609,17 +2181,41 @@
 
       function renderToolbar() {
         el.roundBadge.textContent = `Q${state.round}`;
+        el.compactCodeChip.hidden = !state.qrCollapsed;
+        el.compactCodeChip.textContent = `Code: ${state.roomCode}`;
+
         el.toggleQrBtn.textContent = state.qrCollapsed ? "Show QR" : "Hide QR";
         el.toggleQrBtn.classList.toggle("active", state.qrCollapsed);
+
+        el.toggleHideValuesBtn.textContent = state.hideValues ? "Reveal Values" : "Hide Values";
+        el.toggleHideValuesBtn.classList.toggle("blind-active", state.hideValues);
+
+        el.toggleFreezeBtn.classList.toggle("freeze-active", state.frozen);
+        el.toggleFreezeBtn.textContent = state.frozen
+          ? (state.frozenQueuedCount > 0 ? `Frozen · +${state.frozenQueuedCount}` : "Frozen")
+          : "Freeze";
+        el.frozenBanner.hidden = !state.frozen;
+        if (state.frozen) {
+          el.frozenBanner.textContent = state.frozenQueuedCount > 0
+            ? `Paused · ${state.frozenQueuedCount} update${state.frozenQueuedCount === 1 ? "" : "s"} waiting`
+            : "Paused · submissions frozen";
+        }
+
+        el.toggleAliasesBtn.classList.toggle("active", state.pseudonymMode);
+        el.toggleAliasesBtn.textContent = state.pseudonymMode ? "Aliases On" : "Aliases";
+        el.shuffleAliasesBtn.hidden = !state.pseudonymMode;
+
         el.toggleNamesBtn.classList.toggle("active", state.showNames);
         el.toggleDemoBtn.classList.toggle("active", state.demoMode);
+        el.simulateMoveBtn.hidden = !state.demoMode;
+
         el.topGrid.classList.toggle("qr-collapsed", state.qrCollapsed);
         el.joinCard.style.display = state.qrCollapsed ? "none" : "flex";
 
         el.statusPill.className = "status-pill";
         if (state.demoMode) {
           el.statusPill.classList.add("demo");
-          el.statusText.textContent = "Demo Class (26)";
+          el.statusText.textContent = "Demo (26)";
         } else if (state.connectionStatus === "live") {
           el.statusPill.classList.add("live");
           el.statusText.textContent = `Live · ${state.roomCode}`;
@@ -1630,6 +2226,12 @@
           el.statusPill.classList.add("connecting");
           el.statusText.textContent = state.statusMessage || "Connecting…";
         }
+
+        // Sync Display popover buttons
+        for (const b of el.clusterLimitGroup.querySelectorAll(".seg-btn")) {
+          b.classList.toggle("active", Number(b.dataset.limit) === state.clusterMaxDots);
+        }
+        el.arcToggle.checked = state.showKeystrokeArc;
       }
 
       function renderJoinCard() {
@@ -1637,11 +2239,12 @@
         el.qrWrap.innerHTML = MiniQR.encodeSVG(buildJoinURL());
       }
 
-      function renderRankedChart() {
+      function renderRankedChart(prevRects) {
         const students = activeStudents();
         const submitted = students.filter((s) => s.submitted);
         const pending = students.filter((s) => !s.submitted);
         const domAngle = dominantAngleUnit(submitted);
+        const maxClassKeys = submitted.reduce((m, s) => Math.max(m, s.keystrokes || 0), 24);
 
         const realSubmitted = [];
         const otherSubmitted = [];
@@ -1664,10 +2267,13 @@
           map.get(key).students.push(s);
         }
         const buckets = Array.from(map.values()).sort((a, b) => a.value - b.value);
+        currentClusterBuckets = new Map(buckets.map((b) => [b.key, b]));
 
-        // Peak detection
+        // Peak detection (hidden when Hide Values is active)
         let statsText = `${submitted.length}/${students.length} submitted`;
-        if (buckets.length > 0) {
+        if (state.hideValues) {
+          statsText += " · Values hidden";
+        } else if (buckets.length > 0) {
           const maxCount = Math.max(...buckets.map((b) => b.students.length));
           if (maxCount >= 2) {
             const peaks = buckets.filter((b) => b.students.length === maxCount || (b.students.length >= Math.max(3, maxCount * 0.45)));
@@ -1679,7 +2285,8 @@
         el.rankedStats.textContent = statsText;
 
         const tolLabels = { exact: "Exact", "3sf": "3 s.f.", "4sf": "4 s.f.", "2dp": "2 d.p." };
-        el.filterSummary.textContent = tolLabels[state.tolerance] || "4 s.f.";
+        const limitLabels = { 0: "Count", 4: "4", 8: "8", 999: "All" };
+        el.filterSummary.textContent = `${tolLabels[state.tolerance] || "4 s.f."} · ${limitLabels[state.clusterMaxDots] || state.clusterMaxDots}`;
 
         // Render buckets
         el.bucketsRow.innerHTML = "";
@@ -1690,53 +2297,117 @@
             <div style="font-size:12px;">Students scan the QR code or press Connect in cal-fx, then every Ans change appears live here.</div>
           </div>`;
         } else {
-          for (const bucket of buckets) {
+          buckets.forEach((bucket, bucketIdx) => {
             const col = document.createElement("div");
             col.className = "bucket-col";
-            const useTwoCol = bucket.students.length >= 4;
-            const maxVisible = useTwoCol ? 8 : 4;
-            // Show selected students first so they're always visible inside stacked columns
-            const sorted = [...bucket.students].sort((a, b) => {
-              const aSel = state.selectedIds.includes(a.id) ? 0 : 1;
-              const bSel = state.selectedIds.includes(b.id) ? 0 : 1;
-              return aSel - bSel;
-            });
-            const visible = sorted.slice(0, maxVisible);
-            const overflowCount = sorted.length - visible.length;
 
-            if (overflowCount > 0) {
-              const badge = document.createElement("button");
-              badge.type = "button";
-              badge.className = "bucket-overflow";
-              badge.textContent = `+${overflowCount}`;
-              badge.title = sorted.slice(maxVisible).map((s) => `${s.initials} (${s.name || s.initials})`).join(", ");
-              badge.addEventListener("click", () => toggleStudentSelection(sorted[maxVisible].id));
-              col.appendChild(badge);
+            const isPeeked = state.peekedBucketKeys.has(bucket.key);
+            const displayLabel = (state.hideValues && !isPeeked) ? groupLabelForIndex(bucketIdx) : bucket.label;
+            const hasMismatch = state.highlightAngleMismatch && bucket.students.some((s) => s.angleUnit && s.angleUnit !== domAngle);
+            const hasSelected = bucket.students.some((s) => state.selectedIds.includes(s.id));
+
+            if (state.clusterMaxDots === 0 && bucket.students.length >= 2) {
+              const bubble = document.createElement("button");
+              bubble.type = "button";
+              bubble.className = `count-bubble${hasMismatch ? " has-mismatch" : ""}${hasSelected ? " has-selected" : ""}`;
+              bubble.textContent = String(bucket.students.length);
+              bubble.title = `Click to view all ${bucket.students.length} students in ${displayLabel}`;
+              bubble.addEventListener("click", (e) => {
+                e.stopPropagation();
+                openClusterPopover(bucket, bubble, displayLabel);
+              });
+              col.appendChild(bubble);
+            } else {
+              const useTwoCol = bucket.students.length >= 4;
+              const maxVisible = state.clusterMaxDots >= 999 ? bucket.students.length : Math.max(1, state.clusterMaxDots);
+              // Show selected students first so they're always visible inside stacked columns
+              const sorted = [...bucket.students].sort((a, b) => {
+                const aSel = state.selectedIds.includes(a.id) ? 0 : 1;
+                const bSel = state.selectedIds.includes(b.id) ? 0 : 1;
+                return aSel - bSel;
+              });
+              const visible = sorted.slice(0, maxVisible);
+              const overflowCount = sorted.length - visible.length;
+
+              if (overflowCount > 0) {
+                const badge = document.createElement("button");
+                badge.type = "button";
+                badge.className = "bucket-overflow";
+                badge.textContent = `+${overflowCount}`;
+                badge.title = `Click to browse all ${bucket.students.length} students in ${displayLabel}`;
+                badge.addEventListener("click", (e) => {
+                  e.stopPropagation();
+                  openClusterPopover(bucket, badge, displayLabel);
+                });
+                col.appendChild(badge);
+              }
+
+              const stack = document.createElement("div");
+              stack.className = `bucket-stack${useTwoCol ? " two-col" : ""}`;
+              const ordered = useTwoCol ? visible : [...visible].reverse();
+              for (const s of ordered) {
+                const idInfo = displayIdentity(s);
+                const isSelected = state.selectedIds.includes(s.id);
+                const isMismatch = state.highlightAngleMismatch && s.angleUnit && s.angleUnit !== domAngle;
+                const dot = document.createElement("button");
+                dot.type = "button";
+                dot.dataset.studentId = s.id;
+                dot.className = `student-dot${isMismatch ? " angle-mismatch" : ""}${isSelected ? " selected" : ""}`;
+                const stepsCount = Array.isArray(s.steps) ? s.steps.length : 0;
+                const ansText = (state.hideValues && !isPeeked) ? groupLabelForIndex(bucketIdx) : s.ansFormatted;
+                dot.title = `${idInfo.name || idInfo.initials} · ${ansText} · ${s.keystrokes || 0} keystrokes · ${stepsCount} steps (${s.angleUnit || "DEG"})`;
+                dot.innerHTML = `${buildArcSVG(s.keystrokes, maxClassKeys, isSelected, isMismatch)}<span>${escapeHtml(idInfo.initials)}</span>`;
+                dot.addEventListener("click", () => toggleStudentSelection(s.id));
+                stack.appendChild(dot);
+              }
+              col.appendChild(stack);
             }
 
-            const stack = document.createElement("div");
-            stack.className = `bucket-stack${useTwoCol ? " two-col" : ""}`;
-            const ordered = useTwoCol ? visible : [...visible].reverse();
-            for (const s of ordered) {
-              const isSelected = state.selectedIds.includes(s.id);
-              const isMismatch = state.highlightAngleMismatch && s.angleUnit && s.angleUnit !== domAngle;
-              const dot = document.createElement("button");
-              dot.type = "button";
-              dot.className = `student-dot${isMismatch ? " angle-mismatch" : ""}${isSelected ? " selected" : ""}`;
-              dot.textContent = s.initials;
-              dot.title = `${s.name || s.initials} · ${s.ansFormatted} (${s.angleUnit || "DEG"})`;
-              dot.addEventListener("click", () => toggleStudentSelection(s.id));
-              stack.appendChild(dot);
+            const lblWrap = document.createElement("div");
+            lblWrap.className = "bucket-label-wrap";
+            const lblBtn = document.createElement("button");
+            lblBtn.type = "button";
+            lblBtn.className = `bucket-label-btn${state.hideValues ? (isPeeked ? " peeked-val" : " hidden-val") : ""}`;
+            lblBtn.textContent = displayLabel;
+            if (state.hideValues) {
+              lblBtn.title = isPeeked ? "Click to hide value again" : "Click to peek at this group's value";
+              lblBtn.addEventListener("click", () => {
+                if (state.peekedBucketKeys.has(bucket.key)) {
+                  state.peekedBucketKeys.delete(bucket.key);
+                } else {
+                  state.peekedBucketKeys.add(bucket.key);
+                }
+                renderRankedChart();
+              });
+              lblWrap.appendChild(lblBtn);
+
+              if (bucket.students.length >= 1) {
+                const pickBtn = document.createElement("button");
+                pickBtn.type = "button";
+                pickBtn.className = "bucket-pick-btn";
+                pickBtn.textContent = "⇄";
+                pickBtn.title = `Compare diverse methods in ${displayLabel}`;
+                pickBtn.addEventListener("click", (e) => {
+                  e.stopPropagation();
+                  state.selectedIds = pickDiverseStudents(bucket.students, 3);
+                  render();
+                  showToast(`Comparing ${state.selectedIds.length} methods in ${displayLabel}`);
+                });
+                lblWrap.appendChild(pickBtn);
+              }
+            } else {
+              lblBtn.title = `Click to compare diverse methods in ${bucket.label}`;
+              lblBtn.addEventListener("click", () => {
+                state.selectedIds = pickDiverseStudents(bucket.students, 3);
+                render();
+                showToast(`Comparing ${state.selectedIds.length} methods in ${bucket.label}`);
+              });
+              lblWrap.appendChild(lblBtn);
             }
-            col.appendChild(stack);
 
-            const lbl = document.createElement("div");
-            lbl.className = "bucket-label";
-            lbl.textContent = bucket.label;
-            col.appendChild(lbl);
-
+            col.appendChild(lblWrap);
             el.bucketsRow.appendChild(col);
-          }
+          });
           requestAnimationFrame(() => drawDensityCurve(buckets));
         }
 
@@ -1745,19 +2416,21 @@
           el.otherCluster.hidden = false;
           el.otherList.innerHTML = "";
           for (const s of otherSubmitted) {
+            const idInfo = displayIdentity(s);
             const isSelected = state.selectedIds.includes(s.id);
             const row = document.createElement("div");
             row.className = "other-item";
             const dot = document.createElement("button");
             dot.type = "button";
+            dot.dataset.studentId = s.id;
             dot.className = `student-dot${isSelected ? " selected" : ""}`;
             dot.style.width = "28px";
             dot.style.height = "28px";
             dot.style.fontSize = "10px";
-            dot.textContent = s.initials;
+            dot.textContent = idInfo.initials;
             dot.addEventListener("click", () => toggleStudentSelection(s.id));
             const val = document.createElement("span");
-            val.className = "other-val";
+            val.className = `other-val${state.hideValues ? " blind-blur" : ""}`;
             val.textContent = s.ansFormatted || "—";
             row.appendChild(dot);
             row.appendChild(val);
@@ -1771,11 +2444,17 @@
         el.pendingTitle.textContent = `Not submitted (${pending.length})`;
         el.pendingDots.innerHTML = "";
         for (const s of pending) {
+          const idInfo = displayIdentity(s);
           const dot = document.createElement("span");
+          dot.dataset.studentId = s.id;
           dot.className = "student-dot pending";
-          dot.textContent = s.initials;
-          dot.title = `${s.name || s.initials} — not yet submitted for Q${state.round}`;
+          dot.textContent = idInfo.initials;
+          dot.title = `${idInfo.name || idInfo.initials} — not yet submitted for Q${state.round}`;
           el.pendingDots.appendChild(dot);
+        }
+
+        if (prevRects) {
+          animateDotFLIP(prevRects);
         }
       }
 
@@ -1825,14 +2504,12 @@
         if (state.highlightAngleMismatch && student.angleUnit && student.angleUnit !== domAngle) {
           return { text: `${student.angleUnit} mode`, warn: true };
         }
-        const sameAns = submitted.filter((s) => !s.isComplex && student.numericAns !== null && s.numericAns !== null && sigFigKey(s.numericAns, state.tolerance) === sigFigKey(student.numericAns, state.tolerance));
-        const validKeys = sameAns.filter((s) => s.keystrokes > 0);
-        if (validKeys.length >= 2) {
-          const minK = Math.min(...validKeys.map((s) => s.keystrokes));
-          if (student.keystrokes === minK) return { text: "Fastest", warn: false };
+        const steps = Array.isArray(student.steps) ? student.steps : [];
+        if (steps.some((st) => String(st.expr || "").includes("Ans"))) {
+          return { text: steps.length >= 2 ? `Uses Ans · ${steps.length} steps` : "Uses Ans", warn: false };
         }
-        if ((student.steps || []).some((st) => String(st.expr || "").includes("Ans"))) {
-          return { text: `${Math.max(1, student.steps.length - 1)}-step Ans`, warn: false };
+        if (steps.length > 0) {
+          return { text: `${steps.length}-step`, warn: false };
         }
         return { text: student.model || "cal-fx", warn: false };
       }
@@ -1844,21 +2521,24 @@
         const selected = state.selectedIds.map((id) => byId.get(id)).filter(Boolean);
         const submitted = students.filter((s) => s.submitted);
         const domAngle = dominantAngleUnit(submitted);
+        const maxClassKeys = submitted.reduce((m, s) => Math.max(m, s.keystrokes || 0), 24);
 
         el.selectedChip.textContent = `${selected.length} of 4 selected`;
         el.workflowsGrid.innerHTML = "";
 
         if (selected.length === 0) {
-          el.workflowsGrid.innerHTML = `<div class="wf-empty">Select 2–4 student circles on the distribution chart above to compare their calculator steps side by side.</div>`;
+          el.workflowsGrid.innerHTML = `<div class="wf-empty">Select 2–4 student circles (or click a cluster label) above to compare their calculator steps side by side.</div>`;
           return;
         }
 
         for (const s of selected) {
+          const idInfo = displayIdentity(s);
           const isMismatch = state.highlightAngleMismatch && s.angleUnit && s.angleUnit !== domAngle;
           const tag = computeSmartTag(s, submitted, domAngle);
           const steps = (s.steps && s.steps.length > 0)
             ? s.steps
             : (s.submitted ? [{ expr: s.ansFormatted, result: s.ansFormatted }] : []);
+          const isCardBlurred = state.hideValues && !state.peekedCardIds.has(s.id);
 
           const card = document.createElement("article");
           card.className = "workflow-card";
@@ -1870,18 +2550,18 @@
                 <div class="lcd-step-num">Step ${i + 1}</div>
                 <div class="lcd-step-row">
                   <span class="lcd-expr">${escapeHtml(st.expr)}</span>
-                  <span class="lcd-res">= ${escapeHtml(st.result)}</span>
+                  <span class="lcd-res${isCardBlurred ? " blind-wrap" : ""}" data-peek-card="${escapeHtml(s.id)}" title="${state.hideValues ? (isCardBlurred ? "Click to peek" : "Click to hide") : ""}">= <span class="${isCardBlurred ? "blind-blur" : ""}">${escapeHtml(st.result)}</span></span>
                 </div>
               </div>
             `).join("");
 
           const keyLabel = s.keystrokes > 0 ? `${s.keystrokes} keystrokes` : (s.model || "Synced");
-          const nameLine = state.showNames && s.name ? `<span>${escapeHtml(s.name)} ·</span>` : "";
+          const nameLine = state.showNames && idInfo.name ? `<span>${escapeHtml(idInfo.name)} ·</span>` : "";
 
           card.innerHTML = `
             <div class="wf-head">
               <div class="wf-id">
-                <span class="student-dot selected${isMismatch ? " angle-mismatch" : ""}" style="cursor:default;box-shadow:none;">${escapeHtml(s.initials)}</span>
+                <span class="student-dot selected${isMismatch ? " angle-mismatch" : ""}" style="cursor:default;box-shadow:none;">${buildArcSVG(s.keystrokes, maxClassKeys, true, isMismatch)}<span>${escapeHtml(idInfo.initials)}</span></span>
                 <div class="wf-meta">
                   <div class="wf-primary">${escapeHtml(keyLabel)}</div>
                   <div class="wf-secondary">${nameLine}<span class="wf-tag${tag.warn ? " warn" : ""}">${escapeHtml(tag.text)}</span></div>
@@ -1892,18 +2572,31 @@
             <div class="lcd-steps">${stepsHtml}</div>
             <div class="wf-footer">
               <span class="ans-pill">Ans</span>
-              <span class="wf-ans-val">${escapeHtml(s.ansFormatted || "—")}</span>
+              <span class="wf-ans-val${isCardBlurred ? " blind-wrap" : ""}" data-peek-card="${escapeHtml(s.id)}" title="${state.hideValues ? (isCardBlurred ? "Click to peek value" : "Click to hide value") : ""}"><span class="${isCardBlurred ? "blind-blur" : ""}">${escapeHtml(s.ansFormatted || "—")}</span></span>
             </div>
           `;
           card.querySelector(".wf-close").addEventListener("click", () => toggleStudentSelection(s.id));
+          if (state.hideValues) {
+            for (const target of card.querySelectorAll("[data-peek-card]")) {
+              target.addEventListener("click", () => {
+                if (state.peekedCardIds.has(s.id)) {
+                  state.peekedCardIds.delete(s.id);
+                } else {
+                  state.peekedCardIds.add(s.id);
+                }
+                renderWorkflows();
+              });
+            }
+          }
           el.workflowsGrid.appendChild(card);
         }
       }
 
       function render() {
+        const prevRects = captureDotRects();
         renderToolbar();
         renderJoinCard();
-        renderRankedChart();
+        renderRankedChart(prevRects);
         renderWorkflows();
       }
 
@@ -1943,9 +2636,25 @@
             updatedAt: Date.now(),
           });
           try {
-            conn.send({ type: "welcome", room: state.roomCode, round: state.round });
+            const alias = state.pseudonymMode ? ensureAlias(sid) : null;
+            conn.send({
+              type: "welcome",
+              room: state.roomCode,
+              round: state.round,
+              frozen: state.frozen,
+              pseudonymMode: state.pseudonymMode,
+              aliasName: alias ? alias.name : "",
+              aliasInitials: alias ? alias.initials : "",
+            });
           } catch (_) {}
-          if (!state.demoMode) render();
+          if (!state.demoMode) {
+            if (state.frozen) {
+              state.frozenQueuedCount += 1;
+              renderToolbar();
+            } else {
+              render();
+            }
+          }
           return;
         }
 
@@ -1973,7 +2682,14 @@
           if (state.selectedIds.length < 3 && !state.selectedIds.includes(sid) && !state.demoMode) {
             state.selectedIds.push(sid);
           }
-          if (!state.demoMode) render();
+          if (!state.demoMode) {
+            if (state.frozen) {
+              state.frozenQueuedCount += 1;
+              renderToolbar();
+            } else {
+              render();
+            }
+          }
           return;
         }
 
@@ -2054,16 +2770,131 @@
         render();
       });
 
+      el.compactCodeChip.addEventListener("click", () => {
+        navigator.clipboard?.writeText(state.roomCode).catch(() => {});
+        showToast(`Copied room code ${state.roomCode}`);
+      });
+
+      el.toggleHideValuesBtn.addEventListener("click", () => {
+        state.hideValues = !state.hideValues;
+        state.peekedBucketKeys.clear();
+        state.peekedCardIds.clear();
+        render();
+        showToast(state.hideValues ? "Values hidden — click any group or card to peek" : "All values revealed");
+      });
+
+      el.toggleFreezeBtn.addEventListener("click", () => {
+        if (!state.frozen) {
+          state.frozen = true;
+          state.frozenSnapshot = cloneStudents(rawActiveStudents());
+          state.frozenQueuedCount = 0;
+          broadcast({ type: "freeze", frozen: true });
+          showToast("Submissions frozen");
+        } else {
+          const queued = state.frozenQueuedCount;
+          state.frozen = false;
+          state.frozenSnapshot = null;
+          state.frozenQueuedCount = 0;
+          broadcast({ type: "freeze", frozen: false });
+          showToast(queued > 0 ? `Unfrozen — showing ${queued} new update${queued === 1 ? "" : "s"}` : "Submissions live again");
+        }
+        render();
+      });
+
+      el.toggleAliasesBtn.addEventListener("click", () => {
+        state.pseudonymMode = !state.pseudonymMode;
+        if (state.pseudonymMode) {
+          for (const s of rawActiveStudents()) ensureAlias(s.id);
+          showToast("Pseudonyms enabled — synced to student calculators");
+        } else {
+          showToast("Real initials restored");
+        }
+        broadcastIdentities();
+        render();
+      });
+
+      el.shuffleAliasesBtn.addEventListener("click", () => {
+        shuffleAliases();
+        broadcastIdentities();
+        render();
+        showToast("Shuffled mathematician aliases");
+      });
+
       el.toggleNamesBtn.addEventListener("click", () => {
         state.showNames = !state.showNames;
         render();
       });
 
+      el.simulateMoveBtn.addEventListener("click", () => {
+        if (!state.demoMode) return;
+        const step = state.demoSimStep % 4;
+        state.demoSimStep += 1;
+        let msg = "";
+        if (step === 0) {
+          const sa = state.demoStudents.find((s) => s.id === "s-sa");
+          if (sa) {
+            sa.angleUnit = "DEG";
+            sa.numericAns = 55.1715;
+            sa.ansFormatted = "55.1715";
+            sa.keystrokes = 14;
+            sa.steps = [
+              { expr: "24² × sin(70)", result: "541.26" },
+              { expr: "Ans ÷ 9.81", result: "55.1715" },
+            ];
+            msg = `${displayIdentity(sa).initials} switched RAD → DEG (45.44 → 55.17)`;
+          }
+        } else if (step === 1) {
+          const ez = state.demoStudents.find((s) => s.id === "s-ez");
+          if (ez) {
+            ez.submitted = true;
+            ez.numericAns = 55.1715;
+            ez.ansFormatted = "55.1715";
+            ez.keystrokes = 16;
+            ez.steps = [
+              { expr: "24² × sin(70)", result: "541.26" },
+              { expr: "Ans ÷ 9.81", result: "55.1715" },
+            ];
+            msg = `${displayIdentity(ez).initials} submitted 55.1715`;
+          }
+        } else if (step === 2) {
+          const th = state.demoStudents.find((s) => s.id === "s-th");
+          if (th) {
+            th.numericAns = 55.1715;
+            th.ansFormatted = "55.1715";
+            th.keystrokes = 22;
+            th.steps = [
+              { expr: "24² × sin(70)", result: "541.26" },
+              { expr: "Ans ÷ 9.81", result: "55.1715" },
+            ];
+            msg = `${displayIdentity(th).initials} recalculated (48.20 → 55.17)`;
+          }
+        } else {
+          state.demoStudents = buildDemoStudents();
+          msg = "Reset demo class positions";
+        }
+        if (state.frozen) {
+          state.frozenQueuedCount += 1;
+          renderToolbar();
+          showToast(`Queued while frozen: ${msg}`);
+        } else {
+          render();
+          showToast(msg);
+        }
+      });
+
       el.toggleDemoBtn.addEventListener("click", () => {
         state.demoMode = !state.demoMode;
+        state.frozen = false;
+        state.frozenSnapshot = null;
+        state.frozenQueuedCount = 0;
+        state.demoSimStep = 0;
+        closeClusterPopover();
         if (state.demoMode) {
           state.demoStudents = buildDemoStudents();
           state.selectedIds = ["s-dp", "s-ml", "s-sa"];
+          if (state.pseudonymMode) {
+            for (const s of state.demoStudents) ensureAlias(s.id);
+          }
         } else {
           state.selectedIds = [];
         }
@@ -2073,6 +2904,12 @@
       el.newQuestionBtn.addEventListener("click", () => {
         state.round += 1;
         state.selectedIds = [];
+        state.peekedBucketKeys.clear();
+        state.peekedCardIds.clear();
+        state.frozen = false;
+        state.frozenSnapshot = null;
+        state.frozenQueuedCount = 0;
+        closeClusterPopover();
         if (state.demoMode) {
           for (const s of state.demoStudents) {
             s.submitted = false;
@@ -2091,6 +2928,7 @@
             s.keystrokes = 0;
           }
           broadcast({ type: "roundReset", round: state.round });
+          broadcast({ type: "freeze", frozen: false });
           showToast(`New Question Q${state.round} sent`);
         }
         render();
@@ -2100,6 +2938,10 @@
         state.roomCode = generateRoomCode();
         state.liveStudents.clear();
         state.selectedIds = [];
+        state.frozen = false;
+        state.frozenSnapshot = null;
+        state.frozenQueuedCount = 0;
+        closeClusterPopover();
         render();
         startPeerHost();
         showToast(`New room code: ${state.roomCode}`);
@@ -2112,11 +2954,15 @@
 
       el.filterBtn.addEventListener("click", (e) => {
         e.stopPropagation();
+        closeClusterPopover();
         el.filterPopover.classList.toggle("open");
       });
       document.addEventListener("click", (e) => {
         if (!el.filterPopover.contains(e.target) && e.target !== el.filterBtn) {
           el.filterPopover.classList.remove("open");
+        }
+        if (!el.clusterPopover.contains(e.target) && !e.target.closest(".bucket-overflow") && !e.target.closest(".count-bubble")) {
+          closeClusterPopover();
         }
       });
 
@@ -2130,9 +2976,23 @@
         render();
       });
 
+      el.clusterLimitGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        state.clusterMaxDots = Number(btn.dataset.limit);
+        persistSettings();
+        closeClusterPopover();
+        render();
+      });
+
       el.curveToggle.addEventListener("change", () => {
         state.showCurve = el.curveToggle.checked;
         renderRankedChart();
+      });
+      el.arcToggle.addEventListener("change", () => {
+        state.showKeystrokeArc = el.arcToggle.checked;
+        persistSettings();
+        render();
       });
       el.angleHighlightToggle.addEventListener("change", () => {
         state.highlightAngleMismatch = el.angleHighlightToggle.checked;
@@ -2164,13 +3024,7 @@
         state.customHost = el.peerHostInput.value.trim();
         state.customPort = el.peerPortInput.value.trim();
         state.customPath = el.peerPathInput.value.trim();
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            customHost: state.customHost,
-            customPort: state.customPort,
-            customPath: state.customPath,
-          }));
-        } catch (_) {}
+        persistSettings();
         el.settingsModal.classList.remove("open");
         renderJoinCard();
         startPeerHost();
