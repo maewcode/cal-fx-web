@@ -471,6 +471,7 @@
       width: 100%;
       height: calc(100% - 30px);
       pointer-events: none;
+      transition: opacity 260ms ease;
     }
     .buckets-row {
       position: relative;
@@ -674,11 +675,19 @@
       padding: 2px 7px;
       border-radius: 999px;
       cursor: pointer;
-      transition: background 0.14s ease, color 0.14s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      transition: background 0.14s ease, color 0.14s ease, transform 0.12s ease;
     }
     .bucket-label-btn:hover {
       background: var(--surface-muted);
       color: var(--ink);
+    }
+    .bucket-label-btn.pressing {
+      transform: scale(0.95);
+      background: var(--amber-soft);
+      color: #92400E;
     }
     .bucket-label-btn.hidden-val {
       background: var(--surface-muted);
@@ -689,20 +698,6 @@
       background: var(--amber-soft);
       border: 1px solid #F5CE75;
       color: #92400E;
-    }
-    .bucket-pick-btn {
-      border: none;
-      background: transparent;
-      color: var(--ink-subtle);
-      font-size: 12px;
-      cursor: pointer;
-      padding: 1px 4px;
-      border-radius: 6px;
-      line-height: 1;
-    }
-    .bucket-pick-btn:hover {
-      background: var(--terracotta-soft);
-      color: var(--terracotta);
     }
 
     /* Cluster Members Popover */
@@ -1102,21 +1097,6 @@
       cursor: pointer;
     }
     .preset-btn:hover { background: var(--surface-muted); color: var(--ink); }
-    .model-lock-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-      color: var(--ink-muted);
-      font-size: 11.5px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .model-lock-chip:hover { border-color: var(--border-strong); color: var(--ink); }
-    .model-lock-chip[hidden] { display: none !important; }
     .toast {
       position: fixed;
       bottom: 20px;
@@ -1165,7 +1145,6 @@
           <span class="status-dot"></span>
           <span id="statusText">Starting room…</span>
         </span>
-        <button id="modelLockChip" class="model-lock-chip" type="button" title="Allowed calculator models (click to configure)">🔒 50FH · 3650P</button>
         <button id="compactCodeChip" class="compact-code-chip" type="button" title="Click to copy room code" hidden>Code: 4B-928</button>
       </div>
 
@@ -1176,10 +1155,9 @@
         <button id="toggleFreezeBtn" class="btn" type="button" title="Freeze current submissions on screen">Freeze</button>
         <button id="toggleAliasesBtn" class="btn" type="button" title="Replace student names with famous mathematician/scientist aliases">Aliases</button>
         <button id="shuffleAliasesBtn" class="btn btn-icon" type="button" title="Shuffle aliases" aria-label="Shuffle aliases" hidden>↻</button>
-        <button id="toggleNamesBtn" class="btn" type="button">Names</button>
         <button id="toggleDemoBtn" class="btn" type="button">Demo</button>
         <button id="newQuestionBtn" class="btn primary" type="button">New Question</button>
-        <button id="settingsBtn" class="btn btn-icon" type="button" title="Server & Room Settings" aria-label="Settings">⚙</button>
+        <button id="settingsBtn" class="btn btn-icon" type="button" title="Classroom Settings" aria-label="Settings">⚙</button>
       </div>
     </header>
 
@@ -1258,7 +1236,10 @@
 
         <div class="chart-and-other">
           <div id="chartStage" class="chart-stage">
-            <svg id="densitySvg" class="density-svg" preserveAspectRatio="none"></svg>
+            <svg id="densitySvg" class="density-svg" preserveAspectRatio="none">
+              <path id="densityAreaPath" fill="rgba(182, 116, 76, 0.14)"></path>
+              <path id="densityLinePath" fill="none" stroke="rgba(166, 98, 56, 0.72)" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
             <div id="bucketsRow" class="buckets-row"></div>
           </div>
         </div>
@@ -1297,7 +1278,7 @@
 
       <div class="field" style="gap:8px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <label style="font-size:13px;color:var(--ink);">Model Lock (Allowed Calculators)</label>
+          <label style="font-size:13px;color:var(--ink);">Model Allowed</label>
           <div class="model-lock-presets">
             <button id="presetDseBtn" class="preset-btn" type="button">50FH + 3650P</button>
             <button id="presetAllModelsBtn" class="preset-btn" type="button">Allow All 4</button>
@@ -1724,7 +1705,6 @@
         roomCode: generateRoomCode(),
         round: 1,
         demoMode: false,
-        showNames: false,
         qrCollapsed: false,
         hideValues: false,
         peekedBucketKeys: new Set(),
@@ -1773,7 +1753,6 @@
       const el = {
         statusPill: document.getElementById("statusPill"),
         statusText: document.getElementById("statusText"),
-        modelLockChip: document.getElementById("modelLockChip"),
         compactCodeChip: document.getElementById("compactCodeChip"),
         toggleQrBtn: document.getElementById("toggleQrBtn"),
         toggleRoomLockBtn: document.getElementById("toggleRoomLockBtn"),
@@ -1782,7 +1761,6 @@
         toggleFreezeBtn: document.getElementById("toggleFreezeBtn"),
         toggleAliasesBtn: document.getElementById("toggleAliasesBtn"),
         shuffleAliasesBtn: document.getElementById("shuffleAliasesBtn"),
-        toggleNamesBtn: document.getElementById("toggleNamesBtn"),
         toggleDemoBtn: document.getElementById("toggleDemoBtn"),
         newQuestionBtn: document.getElementById("newQuestionBtn"),
         settingsBtn: document.getElementById("settingsBtn"),
@@ -1805,6 +1783,8 @@
         angleHighlightToggle: document.getElementById("angleHighlightToggle"),
         chartStage: document.getElementById("chartStage"),
         densitySvg: document.getElementById("densitySvg"),
+        densityAreaPath: document.getElementById("densityAreaPath"),
+        densityLinePath: document.getElementById("densityLinePath"),
         bucketsRow: document.getElementById("bucketsRow"),
         pendingTitle: document.getElementById("pendingTitle"),
         pendingDots: document.getElementById("pendingDots"),
@@ -2382,13 +2362,6 @@
           input.checked = checked;
           input.closest(".model-lock-tile")?.classList.toggle("checked", checked);
         }
-        if (state.allowedModels.length >= ALL_MODELS.length) {
-          el.modelLockChip.hidden = true;
-        } else {
-          el.modelLockChip.hidden = false;
-          const ordered = ALL_MODELS.filter((m) => state.allowedModels.includes(m));
-          el.modelLockChip.textContent = `🔒 ${ordered.map((m) => MODEL_SHORT_LABELS[m] || m).join(" · ")}`;
-        }
       }
 
       function renderToolbar() {
@@ -2422,7 +2395,6 @@
         el.toggleAliasesBtn.textContent = state.pseudonymMode ? "Aliases On" : "Aliases";
         el.shuffleAliasesBtn.hidden = !state.pseudonymMode;
 
-        el.toggleNamesBtn.classList.toggle("active", state.showNames);
         el.toggleDemoBtn.classList.toggle("active", state.demoMode);
         el.simulateMoveBtn.hidden = !state.demoMode;
 
@@ -2456,7 +2428,7 @@
         el.qrWrap.innerHTML = MiniQR.encodeSVG(buildJoinURL());
       }
 
-      function renderRankedChart(prevRects) {
+      function renderRankedChart(prevRects = null, animateCurve = true) {
         const students = activeStudents();
         const submitted = students.filter((s) => s.submitted);
         const pending = students.filter((s) => !s.submitted);
@@ -2509,7 +2481,7 @@
         // Render buckets
         el.bucketsRow.innerHTML = "";
         if (buckets.length === 0) {
-          el.densitySvg.innerHTML = "";
+          requestAnimationFrame(() => drawDensityCurve([], animateCurve));
           el.bucketsRow.innerHTML = `<div class="chart-empty">
             <div>Waiting for student calculations in <strong>${escapeHtml(state.roomCode)}</strong></div>
             <div style="font-size:12px;">Students scan the QR code or press Connect in cal-fx, then every Ans change appears live here.</div>
@@ -2587,46 +2559,69 @@
             lblBtn.type = "button";
             lblBtn.className = `bucket-label-btn${state.hideValues ? (isPeeked ? " peeked-val" : " hidden-val") : ""}`;
             lblBtn.textContent = displayLabel;
-            if (state.hideValues) {
-              lblBtn.title = isPeeked ? "Click to hide value again" : "Click to peek at this group's value";
-              lblBtn.addEventListener("click", () => {
-                if (state.peekedBucketKeys.has(bucket.key)) {
-                  state.peekedBucketKeys.delete(bucket.key);
-                } else {
-                  state.peekedBucketKeys.add(bucket.key);
-                }
-                renderRankedChart();
-              });
-              lblWrap.appendChild(lblBtn);
 
-              if (bucket.students.length >= 1) {
-                const pickBtn = document.createElement("button");
-                pickBtn.type = "button";
-                pickBtn.className = "bucket-pick-btn";
-                pickBtn.textContent = "⇄";
-                pickBtn.title = `Compare diverse methods in ${displayLabel}`;
-                pickBtn.addEventListener("click", (e) => {
-                  e.stopPropagation();
-                  state.selectedIds = pickDiverseStudents(bucket.students, 3);
-                  render();
-                  showToast(`Comparing ${state.selectedIds.length} methods in ${displayLabel}`);
-                });
-                lblWrap.appendChild(pickBtn);
-              }
+            let didLongPress = false;
+            if (state.hideValues) {
+              lblBtn.title = isPeeked
+                ? "Click to compare · Long press to hide value"
+                : "Click to compare · Long press to reveal value";
+              let holdTimer = null;
+              let startX = 0;
+              let startY = 0;
+              const clearHold = () => {
+                if (holdTimer !== null) {
+                  window.clearTimeout(holdTimer);
+                  holdTimer = null;
+                }
+                lblBtn.classList.remove("pressing");
+              };
+              lblBtn.addEventListener("pointerdown", (e) => {
+                if (e.button !== 0 && e.pointerType === "mouse") return;
+                didLongPress = false;
+                startX = e.clientX;
+                startY = e.clientY;
+                lblBtn.classList.add("pressing");
+                holdTimer = window.setTimeout(() => {
+                  holdTimer = null;
+                  didLongPress = true;
+                  lblBtn.classList.remove("pressing");
+                  if (state.peekedBucketKeys.has(bucket.key)) {
+                    state.peekedBucketKeys.delete(bucket.key);
+                  } else {
+                    state.peekedBucketKeys.add(bucket.key);
+                  }
+                  renderRankedChart(null, false);
+                }, 450);
+              });
+              lblBtn.addEventListener("pointermove", (e) => {
+                if (holdTimer === null) return;
+                if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
+                  clearHold();
+                }
+              });
+              lblBtn.addEventListener("pointerup", clearHold);
+              lblBtn.addEventListener("pointerleave", clearHold);
+              lblBtn.addEventListener("pointercancel", clearHold);
+              lblBtn.addEventListener("contextmenu", (e) => e.preventDefault());
             } else {
               lblBtn.title = `Click to compare diverse methods in ${bucket.label}`;
-              lblBtn.addEventListener("click", () => {
-                state.selectedIds = pickDiverseStudents(bucket.students, 3);
-                render();
-                showToast(`Comparing ${state.selectedIds.length} methods in ${bucket.label}`);
-              });
-              lblWrap.appendChild(lblBtn);
             }
+
+            lblBtn.addEventListener("click", () => {
+              if (didLongPress) {
+                didLongPress = false;
+                return;
+              }
+              state.selectedIds = pickDiverseStudents(bucket.students, 3);
+              render();
+              showToast(`Comparing ${state.selectedIds.length} methods in ${displayLabel}`);
+            });
+            lblWrap.appendChild(lblBtn);
 
             col.appendChild(lblWrap);
             el.bucketsRow.appendChild(col);
           });
-          requestAnimationFrame(() => drawDensityCurve(buckets));
+          requestAnimationFrame(() => drawDensityCurve(buckets, animateCurve));
         }
 
         // Pending tray
@@ -2647,46 +2642,117 @@
         }
       }
 
-      function drawDensityCurve(buckets) {
-        if (!state.showCurve || buckets.length < 2) {
-          el.densitySvg.innerHTML = "";
-          return;
+      const CURVE_SAMPLES = 73;
+      let curveCurrent = null;
+      let curveAnimId = null;
+      let curveLastWidth = 0;
+      let curveLastHeight = 0;
+
+      function sampleTargetCurve(buckets, width) {
+        const cols = Array.from(el.bucketsRow.children);
+        if (cols.length !== buckets.length || buckets.length < 2) {
+          return new Array(CURVE_SAMPLES).fill(0);
         }
         const stageRect = el.chartStage.getBoundingClientRect();
-        const width = Math.max(200, stageRect.width);
-        const height = Math.max(120, stageRect.height - 30);
-        const cols = Array.from(el.bucketsRow.children);
-        if (cols.length !== buckets.length) return;
-
         const maxCount = Math.max(...buckets.map((b) => b.students.length), 1);
         const pts = cols.map((col, idx) => {
           const r = col.getBoundingClientRect();
-          const cx = r.left - stageRect.left + r.width / 2;
-          const norm = buckets[idx].students.length / maxCount;
-          const cy = height - 10 - norm * (height - 24);
-          return { x: cx, y: cy };
-        });
+          const cx = Math.max(0, Math.min(width, r.left - stageRect.left + r.width / 2));
+          return { x: cx, h: buckets[idx].students.length / maxCount };
+        }).sort((a, b) => a.x - b.x);
 
+        const anchors = [{ x: 0, h: 0 }, ...pts, { x: width, h: 0 }];
+        const samples = new Array(CURVE_SAMPLES);
+        let seg = 0;
+        for (let i = 0; i < CURVE_SAMPLES; i++) {
+          const x = (i / (CURVE_SAMPLES - 1)) * width;
+          while (seg < anchors.length - 2 && x > anchors[seg + 1].x) seg++;
+          const a = anchors[seg];
+          const b = anchors[seg + 1];
+          const span = b.x - a.x;
+          const t = span > 0.0001 ? Math.max(0, Math.min(1, (x - a.x) / span)) : 0;
+          const s = t * t * (3 - 2 * t);
+          samples[i] = a.h + (b.h - a.h) * s;
+        }
+        return samples;
+      }
+
+      function applyCurvePaths(samples, width, height) {
         const baseY = height;
-        let lineD = `M 0 ${baseY - 4} `;
-        const first = pts[0];
-        lineD += `C ${first.x * 0.45} ${baseY - 4}, ${first.x * 0.55} ${first.y}, ${first.x} ${first.y} `;
-        for (let i = 0; i < pts.length - 1; i++) {
-          const p0 = pts[i];
-          const p1 = pts[i + 1];
-          const midX = (p0.x + p1.x) / 2;
-          lineD += `C ${midX} ${p0.y}, ${midX} ${p1.y}, ${p1.x} ${p1.y} `;
+        const pts = samples.map((h, i) => ({
+          x: (i / (CURVE_SAMPLES - 1)) * width,
+          y: baseY - 4 - h * (height - 20),
+        }));
+        let lineD = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+        for (let i = 1; i < pts.length - 1; i++) {
+          const mx = (pts[i].x + pts[i + 1].x) / 2;
+          const my = (pts[i].y + pts[i + 1].y) / 2;
+          lineD += ` Q ${pts[i].x.toFixed(2)} ${pts[i].y.toFixed(2)} ${mx.toFixed(2)} ${my.toFixed(2)}`;
         }
         const last = pts[pts.length - 1];
-        const rightCp = last.x + (width - last.x) * 0.55;
-        lineD += `C ${rightCp} ${last.y}, ${last.x + (width - last.x) * 0.45} ${baseY - 4}, ${width} ${baseY - 4}`;
+        lineD += ` L ${last.x.toFixed(2)} ${last.y.toFixed(2)}`;
+        const areaD = `${lineD} L ${width.toFixed(2)} ${baseY.toFixed(2)} L 0 ${baseY.toFixed(2)} Z`;
 
-        const areaD = `${lineD} L ${width} ${baseY} L 0 ${baseY} Z`;
         el.densitySvg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-        el.densitySvg.innerHTML = `
-          <path d="${areaD}" fill="rgba(182, 116, 76, 0.14)" />
-          <path d="${lineD}" fill="none" stroke="rgba(166, 98, 56, 0.72)" stroke-width="2" stroke-linecap="round" />
-        `;
+        el.densityLinePath.setAttribute("d", lineD);
+        el.densityAreaPath.setAttribute("d", areaD);
+      }
+
+      function drawDensityCurve(buckets, animate = true) {
+        const stageRect = el.chartStage.getBoundingClientRect();
+        const width = Math.max(200, stageRect.width);
+        const height = Math.max(120, stageRect.height - 30);
+        const visible = state.showCurve && buckets.length >= 2;
+
+        el.densitySvg.style.opacity = visible ? "1" : "0";
+        const target = visible ? sampleTargetCurve(buckets, width) : new Array(CURVE_SAMPLES).fill(0);
+
+        if (curveAnimId !== null) {
+          cancelAnimationFrame(curveAnimId);
+          curveAnimId = null;
+        }
+
+        const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+        if (!animate || reducedMotion) {
+          curveCurrent = target.slice();
+          curveLastWidth = width;
+          curveLastHeight = height;
+          applyCurvePaths(curveCurrent, width, height);
+          return;
+        }
+
+        const start = curveCurrent ? curveCurrent.slice() : new Array(CURVE_SAMPLES).fill(0);
+        let maxDiff = 0;
+        for (let i = 0; i < CURVE_SAMPLES; i++) {
+          const d = Math.abs(target[i] - start[i]);
+          if (d > maxDiff) maxDiff = d;
+        }
+        if (maxDiff < 0.002 && width === curveLastWidth && height === curveLastHeight) {
+          return;
+        }
+
+        curveLastWidth = width;
+        curveLastHeight = height;
+        const duration = 460;
+        const t0 = performance.now();
+        const frame = new Array(CURVE_SAMPLES);
+
+        function tick(now) {
+          const t = Math.min(1, (now - t0) / duration);
+          const eased = 1 - Math.pow(1 - t, 3.2);
+          for (let i = 0; i < CURVE_SAMPLES; i++) {
+            frame[i] = start[i] + (target[i] - start[i]) * eased;
+          }
+          curveCurrent = frame.slice();
+          applyCurvePaths(frame, width, height);
+          if (t < 1) {
+            curveAnimId = requestAnimationFrame(tick);
+          } else {
+            curveCurrent = target.slice();
+            curveAnimId = null;
+          }
+        }
+        curveAnimId = requestAnimationFrame(tick);
       }
 
       function computeSmartTag(student, submitted, domAngle) {
@@ -2700,7 +2766,7 @@
         if (steps.length > 0) {
           return { text: `${steps.length}-step`, warn: false };
         }
-        return { text: student.model || "cal-fx", warn: false };
+        return { text: "Synced", warn: false };
       }
 
       function renderWorkflows() {
@@ -2744,8 +2810,8 @@
               </div>
             `).join("");
 
-          const keyLabel = s.keystrokes > 0 ? `${s.keystrokes} keystrokes` : (s.model || "Synced");
-          const nameLine = state.showNames && idInfo.name ? `<span>${escapeHtml(idInfo.name)} ·</span>` : "";
+          const keyLabel = s.keystrokes > 0 ? `${s.keystrokes} keystrokes` : "Synced";
+          const nameLine = idInfo.name ? `<span>${escapeHtml(idInfo.name)} ·</span>` : "";
 
           card.innerHTML = `
             <div class="wf-head">
@@ -2996,7 +3062,7 @@
         state.peekedBucketKeys.clear();
         state.peekedCardIds.clear();
         render();
-        showToast(state.hideValues ? "Values hidden — click any group or card to peek" : "All values revealed");
+        showToast(state.hideValues ? "Values hidden — click group to compare, long press to reveal" : "All values revealed");
       });
 
       el.toggleFreezeBtn.addEventListener("click", () => {
@@ -3034,11 +3100,6 @@
         broadcastIdentities();
         render();
         showToast("Shuffled mathematician aliases");
-      });
-
-      el.toggleNamesBtn.addEventListener("click", () => {
-        state.showNames = !state.showNames;
-        render();
       });
 
       el.simulateMoveBtn.addEventListener("click", () => {
@@ -3217,13 +3278,12 @@
         render();
       });
 
-      // Settings modal & Model Lock
+      // Settings modal & Model Allowed
       function openSettingsModal() {
         syncModelLockUI();
         el.settingsModal.classList.add("open");
       }
       el.settingsBtn.addEventListener("click", openSettingsModal);
-      el.modelLockChip.addEventListener("click", openSettingsModal);
       el.modelLockGrid.addEventListener("click", (e) => {
         const input = e.target.closest("input[data-model]");
         if (!input) return;
@@ -3246,7 +3306,7 @@
         showToast(
           state.allowedModels.length >= ALL_MODELS.length
             ? "All 4 calculator models unlocked"
-            : `Model lock updated (${state.allowedModels.map((m) => MODEL_SHORT_LABELS[m]).join(" · ")})`
+            : `Allowed models updated (${state.allowedModels.map((m) => MODEL_SHORT_LABELS[m]).join(" · ")})`
         );
       });
       el.presetDseBtn.addEventListener("click", () => {
@@ -3254,7 +3314,7 @@
         persistSettings();
         syncModelLockUI();
         broadcastModelLock();
-        showToast("Locked to fx-50FH II & fx-3650P II");
+        showToast("Allowed models: fx-50FH II & fx-3650P II");
       });
       el.presetAllModelsBtn.addEventListener("click", () => {
         state.allowedModels = [...ALL_MODELS];
@@ -3276,7 +3336,7 @@
 
       window.addEventListener("resize", () => {
         if (!state.demoMode && state.liveStudents.size === 0) return;
-        renderRankedChart();
+        renderRankedChart(null, false);
       });
 
       // Boot
