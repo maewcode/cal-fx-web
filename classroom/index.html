@@ -159,15 +159,6 @@
       background: var(--crimson);
     }
 
-    .round-badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--ink);
-    }
-
     .compact-code-chip {
       display: inline-flex;
       align-items: center;
@@ -1174,7 +1165,6 @@
           <span class="status-dot"></span>
           <span id="statusText">Starting room…</span>
         </span>
-        <span id="roundBadge" class="round-badge">Q1</span>
         <button id="modelLockChip" class="model-lock-chip" type="button" title="Allowed calculator models (click to configure)">🔒 50FH · 3650P</button>
         <button id="compactCodeChip" class="compact-code-chip" type="button" title="Click to copy room code" hidden>Code: 4B-928</button>
       </div>
@@ -1783,7 +1773,6 @@
       const el = {
         statusPill: document.getElementById("statusPill"),
         statusText: document.getElementById("statusText"),
-        roundBadge: document.getElementById("roundBadge"),
         modelLockChip: document.getElementById("modelLockChip"),
         compactCodeChip: document.getElementById("compactCodeChip"),
         toggleQrBtn: document.getElementById("toggleQrBtn"),
@@ -2403,7 +2392,6 @@
       }
 
       function renderToolbar() {
-        el.roundBadge.textContent = `Q${state.round}`;
         syncModelLockUI();
         el.compactCodeChip.hidden = !state.qrCollapsed;
         el.compactCodeChip.textContent = `Code: ${state.roomCode}`;
