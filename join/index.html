@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Join cal-fx Classroom</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --surface-muted: #EEF0F4;
+      --border: #E2E5EC;
+      --ink: #1C1E21;
+      --ink-muted: #555B66;
+      --ink-subtle: #7B8290;
+      --lcd-bg: #E6ECE2;
+      --lcd-ink: #1C2119;
+      --lcd-muted: #5A6256;
+      --lcd-border: #D2DACD;
+      --terracotta: #9A4A18;
+      --terracotta-hover: #833E13;
+      --terracotta-soft: #F7EAE1;
+      --shadow-card: 0 2px 4px rgba(15, 23, 42, 0.04), 0 12px 28px -14px rgba(15, 23, 42, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Varela Round", -apple-system, BlinkMacSystemFont, "SF Pro Rounded", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      padding: 28px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      text-align: center;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 18px;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: -10px 0 0;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+    .lcd-box {
+      background: var(--lcd-bg);
+      border: 1px solid var(--lcd-border);
+      border-radius: 14px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .lcd-label {
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--lcd-muted);
+    }
+    .lcd-code {
+      font-size: 34px;
+      letter-spacing: 2px;
+      color: var(--lcd-ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .room-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--lcd-border);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--lcd-ink);
+      font-family: inherit;
+      font-size: 24px;
+      letter-spacing: 1.5px;
+      text-align: center;
+      text-transform: uppercase;
+      outline: none;
+    }
+    .room-input:focus { border-color: var(--terracotta); }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 15px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn:hover { background: #E3E6EE; }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--terracotta-hover); }
+    .btn[aria-disabled="true"] {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    .steps {
+      text-align: left;
+      background: var(--surface-muted);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+    .steps strong { font-weight: 400; color: var(--ink); }
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--ink-subtle);
+    }
+    .footer-links a {
+      color: var(--ink-muted);
+      text-decoration: none;
+    }
+    .footer-links a:hover { color: var(--terracotta); }
+    .status-note {
+      font-size: 12px;
+      color: var(--terracotta);
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <a href="../" class="brand">
+      <img src="../assets/app-icon.png" alt="cal-fx icon" width="34" height="34" />
+      <span>cal-fx</span>
+    </a>
+
+    <div>
+      <h1>Join Live Classroom</h1>
+      <p class="subtitle" id="subtitleText">Opening your classroom session in cal-fx…</p>
+    </div>
+
+    <div class="lcd-box" id="codeDisplayWrap" hidden>
+      <span class="lcd-label">Classroom Code</span>
+      <span class="lcd-code" id="roomCodeDisplay">4B-928</span>
+    </div>
+
+    <div class="lcd-box" id="codeInputWrap" hidden>
+      <label class="lcd-label" for="roomInput">Enter Classroom Code</label>
+      <input id="roomInput" class="room-input" type="text" maxlength="7" placeholder="4B-928" autocomplete="off" autocapitalize="characters" />
+    </div>
+
+    <div class="actions">
+      <a id="openAppBtn" href="#" class="btn btn-primary">Open in cal-fx</a>
+      <button id="copyCodeBtn" type="button" class="btn">Copy Room Code</button>
+    </div>
+
+    <div id="statusNote" class="status-note" role="status" aria-live="polite"></div>
+
+    <div class="steps">
+      <strong>Manual join:</strong> Open <strong>cal-fx</strong> → tap the antenna button beside <strong>≡</strong> → enter the classroom code above.
+    </div>
+
+    <div class="footer-links">
+      <a href="../">cal-fx.com</a>
+      <a href="../classroom/">Teacher Dashboard</a>
+      <a href="../support/">Support</a>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const codeDisplayWrap = document.getElementById("codeDisplayWrap");
+      const codeInputWrap = document.getElementById("codeInputWrap");
+      const roomCodeDisplay = document.getElementById("roomCodeDisplay");
+      const roomInput = document.getElementById("roomInput");
+      const openAppBtn = document.getElementById("openAppBtn");
+      const copyCodeBtn = document.getElementById("copyCodeBtn");
+      const subtitleText = document.getElementById("subtitleText");
+      const statusNote = document.getElementById("statusNote");
+
+      function normalizeCode(raw) {
+        return String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+      }
+
+      function formatCode(raw) {
+        const clean = normalizeCode(raw);
+        if (clean.length <= 2) return clean;
+        return `${clean.slice(0, 2)}-${clean.slice(2)}`;
+      }
+
+      function buildDeepLink(formattedCode) {
+        const q = new URLSearchParams();
+        q.set("room", formattedCode);
+        const host = params.get("host");
+        const port = params.get("port");
+        const path = params.get("path");
+        if (host) q.set("host", host);
+        if (port) q.set("port", port);
+        if (path && path !== "/") q.set("path", path);
+        return `calfx://join?${q.toString()}`;
+      }
+
+      function setStatus(msg) {
+        statusNote.textContent = msg;
+      }
+
+      const rawRoom = params.get("room") || "";
+      let currentFormatted = formatCode(rawRoom);
+      let hasValidInitial = normalizeCode(rawRoom).length >= 4;
+
+      function syncUI(code) {
+        const valid = normalizeCode(code).length >= 4;
+        currentFormatted = formatCode(code);
+        if (valid) {
+          openAppBtn.href = buildDeepLink(currentFormatted);
+          openAppBtn.setAttribute("aria-disabled", "false");
+          copyCodeBtn.disabled = false;
+        } else {
+          openAppBtn.href = "#";
+          openAppBtn.setAttribute("aria-disabled", "true");
+          copyCodeBtn.disabled = true;
+        }
+      }
+
+      if (hasValidInitial) {
+        codeDisplayWrap.hidden = false;
+        codeInputWrap.hidden = true;
+        roomCodeDisplay.textContent = currentFormatted;
+        syncUI(currentFormatted);
+
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        if (isIOS) {
+          subtitleText.textContent = "Redirecting to the cal-fx app…";
+          window.setTimeout(() => {
+            window.location.href = openAppBtn.href;
+          }, 180);
+        } else {
+          subtitleText.textContent = "Tap below on your iPhone or iPad to join this room.";
+        }
+      } else {
+        codeDisplayWrap.hidden = true;
+        codeInputWrap.hidden = false;
+        subtitleText.textContent = "Enter the code shown on your teacher's screen.";
+        syncUI("");
+        roomInput.addEventListener("input", () => {
+          const formatted = formatCode(roomInput.value);
+          if (roomInput.value !== formatted) roomInput.value = formatted;
+          syncUI(formatted);
+        });
+      }
+
+      copyCodeBtn.addEventListener("click", async () => {
+        if (normalizeCode(currentFormatted).length < 4) return;
+        try {
+          await navigator.clipboard.writeText(currentFormatted);
+          setStatus(`Copied ${currentFormatted}`);
+        } catch (_) {
+          setStatus(`Room code: ${currentFormatted}`);
+        }
+        window.setTimeout(() => setStatus(""), 2200);
+      });
+    })();
+  </script>
+</body>
+</html>

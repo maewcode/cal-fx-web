@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cal-fx — Scientific &amp; Natural-Display Calculator for Classrooms</title>
+  <meta name="description" content="Four classroom-trusted scientific calculator layouts (fx-50FHII, fx-3650PII, 991EX, 991CW) with natural 2D textbook math, iPad Pencil notes, and live WebRTC classroom sharing." />
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F5F6F8;
+      --surface: #FFFFFF;
+      --surface-muted: #EEF0F4;
+      --border: #E2E5EC;
+      --border-strong: #CFD4DF;
+      --ink: #1C1E21;
+      --ink-muted: #555B66;
+      --ink-subtle: #7B8290;
+      --lcd-bg: #E6ECE2;
+      --lcd-ink: #1C2119;
+      --lcd-muted: #5A6256;
+      --lcd-border: #D2DACD;
+      --terracotta: #9A4A18;
+      --terracotta-hover: #833E13;
+      --terracotta-soft: #F7EAE1;
+      --cobalt: #1D4ED8;
+      --cobalt-soft: #E0ECFF;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px -10px rgba(15, 23, 42, 0.09);
+      --shadow-shot: 0 18px 42px -18px rgba(15, 23, 42, 0.28), 0 2px 6px rgba(15, 23, 42, 0.06);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Varela Round", -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+    }
+
+    a { color: inherit; }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(245, 246, 248, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(226, 229, 236, 0.85);
+    }
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 64px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: block;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+    .nav-links a {
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .nav-links a:hover { color: var(--ink); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-muted); border-color: var(--border-strong); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover {
+      background: var(--terracotta-hover);
+      border-color: var(--terracotta-hover);
+    }
+    .btn-sm { padding: 7px 14px; font-size: 13px; }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 44px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      margin: 0 0 16px;
+      font-size: clamp(32px, 4.4vw, 48px);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      font-weight: 400;
+    }
+    .hero p {
+      margin: 0 0 26px;
+      font-size: 16.5px;
+      color: var(--ink-muted);
+      max-width: 50ch;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--ink-subtle);
+    }
+    .hero-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot-sage {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #16A34A;
+      display: inline-block;
+    }
+
+    /* Phone Showcase */
+    .phone-showcase {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 10px 0;
+    }
+    .phone-frame {
+      flex: 0 1 178px;
+      border-radius: 26px;
+      padding: 6px;
+      background: #1A1D21;
+      box-shadow: var(--shadow-shot);
+      transition: transform 0.25s ease;
+    }
+    .phone-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 21px;
+    }
+    .phone-frame.center {
+      flex: 0 1 200px;
+      z-index: 2;
+    }
+    .phone-frame.side-left { transform: translateY(14px); }
+    .phone-frame.side-right { transform: translateY(22px); }
+
+    /* Sections */
+    section.block {
+      padding: 40px 0;
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .section-kicker {
+      font-size: 12px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      margin-bottom: 4px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+    }
+    .section-sub {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--ink-muted);
+      max-width: 48ch;
+    }
+
+    /* Models Grid */
+    .models-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+    }
+    .model-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .model-badge {
+      align-self: flex-start;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 0.3px;
+    }
+    .badge-prog { background: var(--terracotta-soft); color: var(--terracotta); }
+    .badge-calc { background: var(--cobalt-soft); color: var(--cobalt); }
+    .badge-math { background: var(--lcd-bg); color: var(--lcd-ink); border: 1px solid var(--lcd-border); }
+    .model-card h3 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+    .model-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Live Classroom Feature Card */
+    .feature-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 28px;
+      align-items: center;
+      padding: 28px;
+    }
+    .feature-list {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      color: var(--ink-muted);
+    }
+    .check-pill {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      border-radius: 50%;
+      background: var(--lcd-bg);
+      color: var(--lcd-ink);
+      border: 1px solid var(--lcd-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+    .lcd-preview {
+      background: var(--lcd-bg);
+      border: 1px solid var(--lcd-border);
+      border-radius: 16px;
+      padding: 18px;
+      color: var(--lcd-ink);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .lcd-preview-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      letter-spacing: 0.45px;
+      text-transform: uppercase;
+      color: var(--lcd-muted);
+      border-bottom: 1px solid rgba(90, 98, 86, 0.16);
+      padding-bottom: 8px;
+    }
+    .lcd-mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.48);
+      border-radius: 10px;
+      font-size: 13.5px;
+    }
+    .lcd-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+    }
+    .lcd-tag.warn {
+      background: #FDE8E8;
+      color: #B91C1C;
+    }
+    .lcd-preview-ans {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 6px;
+      border-top: 1px solid rgba(90, 98, 86, 0.16);
+      font-size: 13px;
+      color: var(--lcd-muted);
+    }
+    .lcd-preview-ans strong {
+      font-weight: 400;
+      font-size: 20px;
+      color: var(--lcd-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* iPad Workspace Card */
+    .ipad-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 28px;
+      align-items: center;
+      padding: 28px;
+    }
+    .ipad-shot {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #1A1D21;
+      padding: 8px;
+      box-shadow: var(--shadow-shot);
+    }
+    .ipad-shot img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 28px;
+      padding: 28px 0 44px;
+      border-top: 1px solid var(--border);
+      color: var(--ink-muted);
+      font-size: 13.5px;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .footer-links a {
+      text-decoration: none;
+      color: var(--ink-muted);
+    }
+    .footer-links a:hover { color: var(--terracotta); }
+    .disclaimer {
+      margin: 14px 0 0;
+      font-size: 12px;
+      color: var(--ink-subtle);
+    }
+
+    @media (max-width: 960px) {
+      .hero,
+      .feature-card,
+      .ipad-card {
+        grid-template-columns: 1fr;
+      }
+      .models-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .hero { padding-top: 36px; gap: 28px; }
+      .phone-frame.side-left,
+      .phone-frame.side-right { transform: none; }
+    }
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .models-grid { grid-template-columns: 1fr; }
+      .feature-card, .ipad-card { padding: 20px; }
+      .phone-showcase { gap: 8px; }
+      .phone-frame { border-radius: 18px; padding: 4px; }
+      .phone-frame img { border-radius: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="./" class="brand">
+        <img src="./assets/app-icon.png" alt="cal-fx app icon" width="32" height="32" />
+        <span>cal-fx</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#models">Models</a>
+        <a href="#classroom">Live Classroom</a>
+        <a href="#ipad">iPad Workspace</a>
+        <a href="./support/">Support &amp; Privacy</a>
+      </nav>
+      <a href="./classroom/" class="btn btn-primary btn-sm">Launch Classroom</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <span class="eyebrow">For Secondary School Classrooms</span>
+        <h1>Scientific &amp; Natural-Display Calculator</h1>
+        <p>
+          Four familiar classroom calculator layouts on iPhone and iPad — with 2D textbook math,
+          programmable workflows, Apple Pencil notes, and instant WebRTC live classroom comparison.
+        </p>
+        <div class="cta-row">
+          <a href="./classroom/" class="btn btn-primary">Start Live Classroom</a>
+          <a href="./classroom/?demo=1" class="btn">Try Demo Class</a>
+        </div>
+        <div class="hero-meta">
+          <span><span class="dot-sage"></span>100% offline calculation</span>
+          <span>No student accounts required</span>
+          <span>iPhone &amp; iPad</span>
+        </div>
+      </div>
+
+      <div class="phone-showcase" aria-label="cal-fx iPhone app screenshots">
+        <figure class="phone-frame side-left" style="margin:0;">
+          <img src="./assets/screenshots/iphone-calculus-dark.png" alt="2D calculus input in dark mode on cal-fx" />
+        </figure>
+        <figure class="phone-frame center" style="margin:0;">
+          <img src="./assets/screenshots/iphone-calc-light.png" alt="Inline CALC variable prompt on cal-fx" />
+        </figure>
+        <figure class="phone-frame side-right" style="margin:0;">
+          <img src="./assets/screenshots/iphone-surd-light.png" alt="Exact surd and fraction output on cal-fx" />
+        </figure>
+      </div>
+    </section>
+
+    <!-- 4 Classroom Models -->
+    <section id="models" class="block">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Four Layouts in One App</div>
+          <h2>Built Around Physical Classroom Calculators</h2>
+        </div>
+        <p class="section-sub">
+          Switch seamlessly between models while keeping shared registers and familiar key placement.
+        </p>
+      </div>
+
+      <div class="models-grid">
+        <article class="card model-card">
+          <span class="model-badge badge-prog">Programmable</span>
+          <h3>fx-50FHII</h3>
+          <p>
+            HKDSE-ready programmable calculator with multi-slot programs, inline editing,
+            byte usage tracking, and one-tap deep-link program sharing.
+          </p>
+        </article>
+
+        <article class="card model-card">
+          <span class="model-badge badge-calc">Calculus</span>
+          <h3>fx-3650PII</h3>
+          <p>
+            Programmable scientific model with built-in numerical calculus (<code>∫</code>, <code>d/dx</code>),
+            complex mode, statistics, and regression workflows.
+          </p>
+        </article>
+
+        <article class="card model-card">
+          <span class="model-badge badge-math">2D Textbook</span>
+          <h3>991EX</h3>
+          <p>
+            Natural textbook display for fractions, roots, matrices, vectors, equations,
+            inequalities, ratios, distributions, and tabular statistics.
+          </p>
+        </article>
+
+        <article class="card model-card">
+          <span class="model-badge badge-math">2D Textbook</span>
+          <h3>991CW</h3>
+          <p>
+            Modern ClassWiz layout featuring 2D math entry, exact surd/fraction output,
+            and clean adaptive Light and Dark classroom themes.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Live Classroom Highlight -->
+    <section id="classroom" class="block">
+      <article class="card feature-card">
+        <div>
+          <div class="section-kicker">WebRTC Live Classroom</div>
+          <h2 style="margin:0 0 10px;font-size:clamp(24px,2.8vw,30px);font-weight:400;letter-spacing:-0.02em;">
+            See Every Student's Calculation Live on One Screen
+          </h2>
+          <p style="margin:0;color:var(--ink-muted);font-size:15px;">
+            Open the teacher dashboard in any browser, project the QR code, and compare student
+            methods in real time — peer-to-peer with zero student accounts.
+          </p>
+
+          <ul class="feature-list">
+            <li>
+              <span class="check-pill">✓</span>
+              <span><strong>Join by QR or room code:</strong> Scan with the Camera app or directly inside cal-fx via the Connect button.</span>
+            </li>
+            <li>
+              <span class="check-pill">✓</span>
+              <span><strong>Ranked answer distribution:</strong> Live density curve groups equivalent answers and flags RAD/GRA mismatches in crimson.</span>
+            </li>
+            <li>
+              <span class="check-pill">✓</span>
+              <span><strong>Side-by-side workflow cards:</strong> Click 2–4 student initials to compare step-by-step calculator history in sage LCD style.</span>
+            </li>
+            <li>
+              <span class="check-pill">✓</span>
+              <span><strong>New Question reset:</strong> Advance the class to the next round without clearing students' local calculator history.</span>
+            </li>
+          </ul>
+
+          <div class="cta-row" style="margin-bottom:0;">
+            <a href="./classroom/" class="btn btn-primary">Open Teacher Dashboard</a>
+            <a href="./classroom/?demo=1" class="btn">Explore 26-Student Demo</a>
+          </div>
+        </div>
+
+        <div class="lcd-preview" aria-hidden="true">
+          <div class="lcd-preview-top">
+            <span>Live Session · 4B-928</span>
+            <span>24/26 submitted</span>
+          </div>
+          <div class="lcd-mini-row">
+            <span><strong>DP</strong> · 24² × sin(70) ÷ 9.81</span>
+            <span class="lcd-tag">Fastest</span>
+          </div>
+          <div class="lcd-mini-row">
+            <span><strong>ML</strong> · 2 × 35 → sin(Ans)</span>
+            <span class="lcd-tag">2-step Ans</span>
+          </div>
+          <div class="lcd-mini-row">
+            <span><strong>SA</strong> · 24² × sin(70) ÷ 9.81</span>
+            <span class="lcd-tag warn">RAD mode</span>
+          </div>
+          <div class="lcd-preview-ans">
+            <span>Peaks: 45.44 &amp; 55.17</span>
+            <strong>55.1715</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- iPad Workspace Highlight -->
+    <section id="ipad" class="block">
+      <article class="card ipad-card">
+        <div class="ipad-shot">
+          <img src="./assets/screenshots/ipad-workspace.png" alt="cal-fx iPad split workspace showing calculator and notes panel" />
+        </div>
+        <div>
+          <div class="section-kicker">Designed for iPad</div>
+          <h2 style="margin:0 0 10px;font-size:clamp(24px,2.8vw,30px);font-weight:400;letter-spacing:-0.02em;">
+            Calculator Meets Scratchpad &amp; Live Memory
+          </h2>
+          <p style="margin:0 0 16px;color:var(--ink-muted);font-size:15px;">
+            Keep the full-height calculator alongside a slide-out classroom workspace built for
+            teaching, projection, and exam revision.
+          </p>
+          <ul class="feature-list" style="margin-bottom:0;">
+            <li>
+              <span class="check-pill">✓</span>
+              <span><strong>Native Apple Pencil notes:</strong> Multi-page PencilKit canvas with pen, highlighter, lasso, and custom colors.</span>
+            </li>
+            <li>
+              <span class="check-pill">✓</span>
+              <span><strong>Live registers &amp; data stacks:</strong> Monitor <code>Ans</code>, <code>A–D</code>, <code>X</code>, <code>Y</code>, <code>M</code> and swipe to inspect SD/REG tables.</span>
+            </li>
+            <li>
+              <span class="check-pill">✓</span>
+              <span><strong>Program viewer &amp; bracket matching:</strong> Inspect fx-50FHII / fx-3650PII code with live key-press sequences.</span>
+            </li>
+          </ul>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <strong style="font-weight:400;color:var(--ink);">cal-fx</strong>
+          &middot; <a href="mailto:maewscript@gmail.com" style="color:var(--terracotta);text-decoration:none;">maewscript@gmail.com</a>
+        </div>
+        <div class="footer-links">
+          <a href="./classroom/">Live Classroom</a>
+          <a href="./join/">Join a Room</a>
+          <a href="./support/">Support</a>
+          <a href="./support/#privacy">Privacy Policy</a>
+        </div>
+      </div>
+      <p class="disclaimer">
+        cal-fx is an independent educational calculator app and is not affiliated with or endorsed by any hardware manufacturer.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

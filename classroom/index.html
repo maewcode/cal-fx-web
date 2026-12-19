@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cal-fx Classroom — Live Calculator Dashboard</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F5F5F7;
+      --surface: #FFFFFF;
+      --surface-muted: #F0F1F4;
+      --border: #E0E2E7;
+      --border-strong: #C9CDD5;
+      --ink: #1C1B1C;
+      --ink-muted: #6C7076;
+      --ink-subtle: #91959C;
+      --lcd-bg: #E8ECE4;
+      --lcd-border: #D6DDD0;
+      --lcd-ink: #1C2119;
+      --lcd-muted: #5A6256;
+      --terracotta: #8E4114;
+      --terracotta-soft: #F3E5DC;
+      --terracotta-line: #B6744C;
+      --terracotta-fill: rgba(182, 116, 76, 0.14);
+      --crimson: #B92B27;
+      --crimson-soft: #FBE4E2;
+      --neutral-circle: #E9ECEF;
+      --neutral-circle-ink: #3E434A;
+      --green: #16A34A;
+      --green-soft: #DCFCE7;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --cobalt: #1D4ED8;
+      --cobalt-soft: #DBEAFE;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --font: "Varela Round", ui-rounded, -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 22px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Top Teacher Toolbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      letter-spacing: -0.2px;
+      color: var(--ink);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--terracotta);
+      color: #fff;
+      font-size: 14px;
+      letter-spacing: -0.5px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ink-subtle);
+      flex-shrink: 0;
+    }
+    .status-pill.live {
+      background: var(--green-soft);
+      border-color: #BBF7D0;
+      color: #166534;
+    }
+    .status-pill.live .status-dot {
+      background: var(--green);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+    }
+    .status-pill.demo {
+      background: var(--terracotta-soft);
+      border-color: #E7CCBC;
+      color: var(--terracotta);
+    }
+    .status-pill.demo .status-dot {
+      background: var(--terracotta);
+    }
+    .status-pill.connecting {
+      background: var(--amber-soft);
+      border-color: #FDE68A;
+      color: #92400E;
+    }
+    .status-pill.connecting .status-dot {
+      background: var(--amber);
+    }
+    .status-pill.error {
+      background: var(--crimson-soft);
+      border-color: #F5C2C0;
+      color: var(--crimson);
+    }
+    .status-pill.error .status-dot {
+      background: var(--crimson);
+    }
+
+    .round-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-muted); border-color: var(--border-strong); }
+    .btn:active { transform: scale(0.97); }
+    .btn.active {
+      background: var(--terracotta-soft);
+      border-color: #DFBDA9;
+      color: var(--terracotta);
+    }
+    .btn.primary {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: #FFFFFF;
+    }
+    .btn.primary:hover { background: #77360F; border-color: #77360F; }
+    .btn-icon {
+      padding: 7px;
+      width: 34px;
+      height: 34px;
+      justify-content: center;
+    }
+
+    /* Main Grid: Join Room + Ranked Ans */
+    .top-grid {
+      display: grid;
+      grid-template-columns: 276px 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .top-grid.qr-collapsed {
+      grid-template-columns: 1fr;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 18px 20px;
+    }
+
+    .section-eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    /* Join Room Card */
+    .join-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .join-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .join-sub {
+      font-size: 12px;
+      color: var(--terracotta);
+    }
+    .qr-wrap {
+      align-self: center;
+      padding: 12px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 196px;
+      height: 196px;
+    }
+    .qr-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .code-row:hover { background: #E7E9EE; }
+    .code-label {
+      font-size: 11.5px;
+      letter-spacing: 0.6px;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+    .code-value {
+      font-size: 22px;
+      letter-spacing: 1px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .copy-hint {
+      font-size: 11px;
+      color: var(--ink-subtle);
+      text-align: center;
+      margin-top: -6px;
+    }
+
+    /* Ranked Ans Chart Card */
+    .ranked-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      min-width: 0;
+    }
+    .ranked-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ranked-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ranked-hint {
+      font-size: 12.5px;
+      color: var(--ink-subtle);
+    }
+    .ranked-stats {
+      font-size: 12.5px;
+      color: var(--terracotta);
+      text-align: right;
+    }
+    .ranked-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+    }
+    .filter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .filter-btn:hover { background: var(--surface-muted); color: var(--ink); }
+
+    .filter-popover {
+      position: absolute;
+      top: 36px;
+      left: 0;
+      z-index: 30;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      min-width: 240px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .filter-popover.open { display: flex; }
+    .popover-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      padding: 5px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--ink);
+      cursor: pointer;
+      gap: 10px;
+    }
+
+    .chart-and-other {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 230px;
+      min-width: 0;
+    }
+
+    .chart-stage {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 14px 12px 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .density-svg {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 30px;
+      width: 100%;
+      height: calc(100% - 30px);
+      pointer-events: none;
+    }
+    .buckets-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 12px;
+      min-height: 196px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bucket-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      min-width: 68px;
+      position: relative;
+    }
+    .bucket-overflow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: var(--neutral-circle);
+      color: var(--neutral-circle-ink);
+      cursor: pointer;
+    }
+    .bucket-stack {
+      display: grid;
+      grid-auto-flow: row;
+      gap: 5px;
+      justify-items: center;
+      align-items: end;
+    }
+    .bucket-stack.two-col {
+      display: flex;
+      flex-wrap: wrap-reverse;
+      justify-content: center;
+      align-content: flex-start;
+      width: 74px;
+      gap: 5px;
+    }
+    .bucket-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+      white-space: nowrap;
+      height: 22px;
+      display: flex;
+      align-items: center;
+    }
+    .chart-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-subtle);
+      font-size: 13.5px;
+      gap: 6px;
+      text-align: center;
+      padding: 28px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Complex / Other Side Cluster */
+    .other-cluster {
+      width: 170px;
+      flex-shrink: 0;
+      border-left: 1px dashed var(--border-strong);
+      padding-left: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .other-cluster-title {
+      font-size: 11px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .other-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      max-height: 200px;
+    }
+    .other-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 6px;
+      border-radius: 9px;
+      background: var(--surface-muted);
+      font-size: 11.5px;
+    }
+    .other-val {
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Student Initial Circles */
+    .student-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      letter-spacing: 0.2px;
+      background: var(--neutral-circle);
+      color: var(--neutral-circle-ink);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.14s ease;
+      position: relative;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .student-dot:hover { transform: scale(1.09); z-index: 5; }
+    .student-dot.angle-mismatch {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border-color: #EFA8A5;
+    }
+    .student-dot.selected {
+      background: var(--terracotta);
+      color: #FFFFFF;
+      border-color: #FFFFFF;
+      box-shadow: 0 0 0 2px var(--terracotta);
+    }
+    .student-dot.selected.angle-mismatch {
+      background: var(--crimson);
+      color: #FFFFFF;
+      border-color: #FFFFFF;
+      box-shadow: 0 0 0 2px var(--crimson);
+    }
+    .student-dot.pending {
+      background: #FFFFFF;
+      border: 1.5px dashed var(--border-strong);
+      color: var(--ink-muted);
+      cursor: default;
+      width: 30px;
+      height: 30px;
+      font-size: 10.5px;
+    }
+    .student-dot.pending:hover { transform: none; }
+
+    /* Not submitted tray */
+    .pending-tray {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 13px;
+      border-radius: 12px;
+      border: 1px dashed var(--border-strong);
+      background: #FAFAFB;
+      flex-wrap: wrap;
+    }
+    .pending-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+    .pending-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Bottom Workflows Section */
+    .workflows-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .workflows-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .count-chip {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+    }
+    .workflows-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .workflow-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 15px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .wf-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .wf-id {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .wf-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+    .wf-primary {
+      font-size: 15px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wf-secondary {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .wf-tag {
+      color: var(--terracotta);
+    }
+    .wf-tag.warn {
+      color: var(--crimson);
+    }
+    .wf-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .wf-close:hover { background: #E3E6EC; color: var(--ink); }
+
+    .lcd-steps {
+      background: var(--lcd-bg);
+      border: 1px solid var(--lcd-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 118px;
+      flex: 1;
+    }
+    .lcd-step {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(90, 98, 86, 0.14);
+    }
+    .lcd-step:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .lcd-step-num {
+      font-size: 10px;
+      letter-spacing: 0.45px;
+      color: var(--lcd-muted);
+      text-transform: uppercase;
+    }
+    .lcd-step-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .lcd-expr {
+      font-size: 14.5px;
+      color: var(--lcd-ink);
+      word-break: break-all;
+    }
+    .lcd-res {
+      font-size: 13.5px;
+      color: var(--lcd-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .wf-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 2px;
+    }
+    .ans-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+    }
+    .wf-ans-val {
+      font-size: 21px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wf-empty {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--ink-subtle);
+      font-size: 13.5px;
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.28);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 400;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field label {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .field input {
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      font-size: 13.5px;
+      color: var(--ink);
+      background: #FAFAFB;
+    }
+    .field input:focus {
+      outline: none;
+      border-color: var(--terracotta);
+      background: #FFFFFF;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 110px;
+      gap: 10px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1C1B1C;
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 80;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .top-grid { grid-template-columns: 1fr; }
+      .chart-and-other { flex-direction: column; }
+      .other-cluster {
+        width: 100%;
+        border-left: none;
+        border-top: 1px dashed var(--border-strong);
+        padding-left: 0;
+        padding-top: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Teacher Toolbar -->
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="brand-title">
+          <a href="../" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit;" title="Back to cal-fx.com">
+            <span class="brand-mark">fx</span>
+            cal-fx Classroom
+          </a>
+        </h1>
+        <span id="statusPill" class="status-pill connecting">
+          <span class="status-dot"></span>
+          <span id="statusText">Starting room…</span>
+        </span>
+        <span id="roundBadge" class="round-badge">Q1</span>
+      </div>
+
+      <div class="toolbar-actions">
+        <button id="toggleQrBtn" class="btn" type="button">Hide QR</button>
+        <button id="toggleNamesBtn" class="btn" type="button">Show Names</button>
+        <button id="toggleDemoBtn" class="btn" type="button">Demo Class</button>
+        <button id="newQuestionBtn" class="btn primary" type="button">New Question</button>
+        <button id="settingsBtn" class="btn btn-icon" type="button" title="Server & Room Settings" aria-label="Settings">⚙</button>
+      </div>
+    </header>
+
+    <!-- Main Top Grid: Join Room + Ranked Ans -->
+    <section id="topGrid" class="top-grid">
+      <!-- Left Card: Join Room -->
+      <article id="joinCard" class="card join-card">
+        <div class="join-header">
+          <span class="section-eyebrow">Join Room</span>
+          <span class="join-sub">Scan or enter</span>
+        </div>
+
+        <div id="qrWrap" class="qr-wrap" aria-label="Classroom QR code"></div>
+
+        <div id="codeBox" class="code-row" role="button" tabindex="0" title="Click to copy room code">
+          <span class="code-label">Code</span>
+          <span id="roomCodeText" class="code-value">4B-928</span>
+        </div>
+        <div class="copy-hint">Tap code to copy · <button id="regenRoomBtn" type="button" style="border:none;background:none;color:var(--terracotta);cursor:pointer;padding:0;font-size:11px;">New code</button></div>
+      </article>
+
+      <!-- Right Card: Ranked Ans Distribution -->
+      <article class="card ranked-card">
+        <div class="ranked-header">
+          <div class="ranked-title-group">
+            <span class="section-eyebrow">Ranked Ans (Low → High)</span>
+            <span class="ranked-hint">Tap to compare (2–4)</span>
+          </div>
+          <div id="rankedStats" class="ranked-stats">0/0 submitted</div>
+        </div>
+
+        <div class="ranked-controls-row">
+          <button id="filterBtn" class="filter-btn" type="button">
+            <span>Filter:</span>
+            <strong id="filterSummary" style="font-weight:400;color:var(--ink);">4 s.f.</strong>
+          </button>
+
+          <div id="filterPopover" class="filter-popover">
+            <div>
+              <div class="popover-label">Grouping Tolerance</div>
+              <div class="seg-group" id="toleranceGroup">
+                <button class="seg-btn" data-tol="exact" type="button">Exact</button>
+                <button class="seg-btn" data-tol="3sf" type="button">3 s.f.</button>
+                <button class="seg-btn active" data-tol="4sf" type="button">4 s.f.</button>
+                <button class="seg-btn" data-tol="2dp" type="button">2 d.p.</button>
+              </div>
+            </div>
+            <label class="check-row">
+              <span>Show density curve</span>
+              <input id="curveToggle" type="checkbox" checked />
+            </label>
+            <label class="check-row">
+              <span>Highlight RAD/GRA mismatch</span>
+              <input id="angleHighlightToggle" type="checkbox" checked />
+            </label>
+          </div>
+        </div>
+
+        <div class="chart-and-other">
+          <div id="chartStage" class="chart-stage">
+            <svg id="densitySvg" class="density-svg" preserveAspectRatio="none"></svg>
+            <div id="bucketsRow" class="buckets-row"></div>
+          </div>
+
+          <aside id="otherCluster" class="other-cluster" hidden>
+            <div class="other-cluster-title">Complex / Other</div>
+            <div id="otherList" class="other-list"></div>
+          </aside>
+        </div>
+
+        <div class="pending-tray">
+          <div class="pending-label">
+            <span aria-hidden="true">⧗</span>
+            <span id="pendingTitle">Not submitted (0)</span>
+          </div>
+          <div id="pendingDots" class="pending-dots"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Bottom Section: Selected Student Workflows -->
+    <section style="display:flex;flex-direction:column;gap:10px;">
+      <div class="workflows-header">
+        <div class="workflows-title-row">
+          <span class="section-eyebrow">Selected Student Workflows</span>
+          <span id="selectedChip" class="count-chip">0 of 4 selected</span>
+        </div>
+        <span class="ranked-hint">Click circles above to add or swap</span>
+      </div>
+
+      <div id="workflowsGrid" class="workflows-grid"></div>
+    </section>
+  </div>
+
+  <!-- Server & Room Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="settingsHeading">Signaling &amp; Room Settings</h2>
+        <button id="closeSettingsBtn" class="wf-close" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="peerHostInput">PeerJS Host (blank = default 0.peerjs.com)</label>
+          <input id="peerHostInput" type="text" placeholder="0.peerjs.com" />
+        </div>
+        <div class="field">
+          <label for="peerPortInput">Port</label>
+          <input id="peerPortInput" type="number" placeholder="443" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="peerPathInput">Path</label>
+        <input id="peerPathInput" type="text" placeholder="/" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;padding-top:4px;">
+        <button id="copyJoinLinkBtn" class="btn" type="button">Copy Join Link</button>
+        <div style="display:flex;gap:8px;">
+          <button id="resetServerBtn" class="btn" type="button">Reset Default</button>
+          <button id="applyServerBtn" class="btn primary" type="button">Save &amp; Reconnect</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Pure-JS QR Code SVG Generator (Versions 1-4, Byte Mode, ECC-L, zero external dependencies) -->
+  <script>
+    const MiniQR = (() => {
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 256) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      function gfMul(a, b) {
+        return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+      }
+
+      function polyMul(p, q) {
+        const res = new Uint8Array(p.length + q.length - 1);
+        for (let i = 0; i < p.length; i++) {
+          for (let j = 0; j < q.length; j++) {
+            res[i + j] ^= gfMul(p[i], q[j]);
+          }
+        }
+        return res;
+      }
+
+      function rsGenerator(deg) {
+        let g = new Uint8Array([1]);
+        for (let i = 0; i < deg; i++) {
+          g = polyMul(g, new Uint8Array([1, EXP[i]]));
+        }
+        return g;
+      }
+
+      function rsEncode(data, ecCount) {
+        const gen = rsGenerator(ecCount);
+        const msg = new Uint8Array(data.length + ecCount);
+        msg.set(data, 0);
+        for (let i = 0; i < data.length; i++) {
+          const factor = msg[i];
+          if (factor !== 0) {
+            for (let j = 0; j < gen.length; j++) {
+              msg[i + j] ^= gfMul(gen[j], factor);
+            }
+          }
+        }
+        return msg.slice(data.length);
+      }
+
+      // Single-block ECC-L specs for Versions 1..6 (byte mode max bytes: 17, 32, 53, 78, 106, 134)
+      const VERSIONS = [
+        null,
+        { size: 21, dataBytes: 19, ecBytes: 7,  align: [] },
+        { size: 25, dataBytes: 34, ecBytes: 10, align: [6, 18] },
+        { size: 29, dataBytes: 55, ecBytes: 15, align: [6, 22] },
+        { size: 33, dataBytes: 80, ecBytes: 20, align: [6, 26] },
+        { size: 37, dataBytes: 108, ecBytes: 26, align: [6, 30] },
+        { size: 41, dataBytes: 136, ecBytes: 36, align: [6, 34] },
+      ];
+
+      function pickVersion(byteLen) {
+        for (let v = 1; v < VERSIONS.length; v++) {
+          if (byteLen + 2 <= VERSIONS[v].dataBytes) return v;
+        }
+        return 6;
+      }
+
+      function buildCodewords(text, version) {
+        const bytes = Array.from(new TextEncoder().encode(text));
+        const spec = VERSIONS[version];
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        };
+        pushBits(0b0100, 4); // Byte mode
+        pushBits(bytes.length, 8);
+        for (const b of bytes) pushBits(b, 8);
+        const maxBits = spec.dataBytes * 8;
+        const term = Math.min(4, maxBits - bits.length);
+        pushBits(0, term);
+        while (bits.length % 8 !== 0) bits.push(0);
+        const data = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let byte = 0;
+          for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+          data.push(byte);
+        }
+        const pads = [0xec, 0x11];
+        let pIdx = 0;
+        while (data.length < spec.dataBytes) {
+          data.push(pads[pIdx % 2]);
+          pIdx++;
+        }
+        const dataArr = new Uint8Array(data);
+        const ecArr = rsEncode(dataArr, spec.ecBytes);
+        const out = new Uint8Array(dataArr.length + ecArr.length);
+        out.set(dataArr, 0);
+        out.set(ecArr, dataArr.length);
+        return out;
+      }
+
+      function formatBits(mask) {
+        // ECC-L = 01
+        const data = (0b01 << 3) | mask;
+        let v = data << 10;
+        const poly = 0x537;
+        for (let i = 14; i >= 10; i--) {
+          if ((v >> i) & 1) v ^= poly << (i - 10);
+        }
+        return ((data << 10) | v) ^ 0x5412;
+      }
+
+      function makeMatrix(version) {
+        const size = VERSIONS[version].size;
+        const m = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+        const res = Array.from({ length: size }, () => new Uint8Array(size));
+
+        const setMod = (r, c, val, isReserved = true) => {
+          if (r < 0 || c < 0 || r >= size || c >= size) return;
+          m[r][c] = val ? 1 : 0;
+          if (isReserved) res[r][c] = 1;
+        };
+
+        const placeFinder = (row, col) => {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const rr = row + r, cc = col + c;
+              if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
+              const inOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+              const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+              const inCore = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              setMod(rr, cc, inOuter && (onBorder || inCore), true);
+            }
+          }
+        };
+
+        placeFinder(0, 0);
+        placeFinder(0, size - 7);
+        placeFinder(size - 7, 0);
+
+        // Alignment pattern (versions 2..6 have single bottom-right center)
+        const align = VERSIONS[version].align;
+        if (align.length === 2) {
+          const center = align[1];
+          for (let r = -2; r <= 2; r++) {
+            for (let c = -2; c <= 2; c++) {
+              const onEdge = Math.max(Math.abs(r), Math.abs(c)) === 2;
+              const isMid = r === 0 && c === 0;
+              setMod(center + r, center + c, onEdge || isMid, true);
+            }
+          }
+        }
+
+        // Timing patterns
+        for (let i = 8; i < size - 8; i++) {
+          const bit = (i % 2 === 0) ? 1 : 0;
+          if (!res[6][i]) setMod(6, i, bit, true);
+          if (!res[i][6]) setMod(i, 6, bit, true);
+        }
+
+        // Dark module
+        setMod(4 * version + 9, 8, 1, true);
+
+        // Reserve format info spots
+        for (let i = 0; i < 9; i++) {
+          if (i !== 6) {
+            if (!res[8][i]) { m[8][i] = 0; res[8][i] = 1; }
+            if (!res[i][8]) { m[i][8] = 0; res[i][8] = 1; }
+          }
+        }
+        for (let i = size - 8; i < size; i++) {
+          if (!res[8][i]) { m[8][i] = 0; res[8][i] = 1; }
+        }
+        for (let i = size - 7; i < size; i++) {
+          if (!res[i][8]) { m[i][8] = 0; res[i][8] = 1; }
+        }
+
+        return { size, m, res };
+      }
+
+      function applyFormat(m, size, mask) {
+        const bits = formatBits(mask);
+        const bit = (i) => (bits >> i) & 1;
+        // Top-left copy
+        const tl1 = [
+          [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+          [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
+        ];
+        for (let i = 0; i < 15; i++) {
+          const [r, c] = tl1[i];
+          m[r][c] = bit(14 - i);
+        }
+        // Bottom-left + top-right copy
+        for (let i = 0; i < 7; i++) m[size - 1 - i][8] = bit(14 - i);
+        for (let i = 0; i < 8; i++) m[8][size - 8 + i] = bit(7 - i);
+      }
+
+      function encodeSVG(text) {
+        const version = pickVersion(new TextEncoder().encode(text).length);
+        const codewords = buildCodewords(text, version);
+        const { size, m, res } = makeMatrix(version);
+
+        // Place data bits in zig-zag
+        let bitIdx = 0;
+        const totalBits = codewords.length * 8;
+        let upward = true;
+        for (let col = size - 1; col > 0; col -= 2) {
+          if (col === 6) col -= 1;
+          for (let step = 0; step < size; step++) {
+            const row = upward ? (size - 1 - step) : step;
+            for (let dc = 0; dc < 2; dc++) {
+              const cc = col - dc;
+              if (res[row][cc]) continue;
+              const b = bitIdx < totalBits ? ((codewords[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1) : 0;
+              m[row][cc] = b;
+              bitIdx++;
+            }
+          }
+          upward = !upward;
+        }
+
+        const maskFns = [
+          (r, c) => (r + c) % 2 === 0,
+          (r)    => r % 2 === 0,
+          (_, c) => c % 3 === 0,
+          (r, c) => (r + c) % 3 === 0,
+          (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+          (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+          (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+          (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0,
+        ];
+
+        // Choose mask minimizing run + 2x2 block penalty
+        let bestMask = 0;
+        let bestScore = Infinity;
+        let bestMat = null;
+        for (let mask = 0; mask < 8; mask++) {
+          const cand = m.map((row) => Int8Array.from(row));
+          const fn = maskFns[mask];
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              if (!res[r][c] && fn(r, c)) cand[r][c] ^= 1;
+            }
+          }
+          applyFormat(cand, size, mask);
+          let score = 0;
+          for (let r = 0; r < size; r++) {
+            let run = 1;
+            for (let c = 1; c < size; c++) {
+              if (cand[r][c] === cand[r][c - 1]) run++;
+              else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+            }
+            if (run >= 5) score += 3 + (run - 5);
+          }
+          for (let c = 0; c < size; c++) {
+            let run = 1;
+            for (let r = 1; r < size; r++) {
+              if (cand[r][c] === cand[r - 1][c]) run++;
+              else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+            }
+            if (run >= 5) score += 3 + (run - 5);
+          }
+          for (let r = 0; r < size - 1; r++) {
+            for (let c = 0; c < size - 1; c++) {
+              const v = cand[r][c];
+              if (cand[r][c + 1] === v && cand[r + 1][c] === v && cand[r + 1][c + 1] === v) score += 3;
+            }
+          }
+          if (score < bestScore) { bestScore = score; bestMask = mask; bestMat = cand; }
+        }
+
+        const quiet = 2;
+        const dim = size + quiet * 2;
+        let paths = "";
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (bestMat[r][c] === 1) {
+              paths += `M${c + quiet},${r + quiet}h1v1h-1z`;
+            }
+          }
+        }
+        return `<svg viewBox="0 0 ${dim} ${dim}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="${dim}" height="${dim}" fill="#ffffff"/><path d="${paths}" fill="#1C1B1C"/></svg>`;
+      }
+
+      return { encodeSVG };
+    })();
+  </script>
+
+  <!-- PeerJS Loader (with fallback CDN) -->
+  <script>
+    function loadPeerJSLibrary() {
+      return new Promise((resolve, reject) => {
+        if (window.Peer) return resolve();
+        const urls = [
+          "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
+          "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"
+        ];
+        let idx = 0;
+        function tryNext() {
+          if (idx >= urls.length) return reject(new Error("Could not load PeerJS"));
+          const s = document.createElement("script");
+          s.src = urls[idx++];
+          s.async = true;
+          s.onload = () => window.Peer ? resolve() : tryNext();
+          s.onerror = () => tryNext();
+          document.head.appendChild(s);
+        }
+        tryNext();
+      });
+    }
+  </script>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "calfx.classroom.teacher.v1";
+      const ROOM_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+
+      const state = {
+        roomCode: generateRoomCode(),
+        round: 1,
+        demoMode: false,
+        showNames: false,
+        qrCollapsed: false,
+        tolerance: "4sf", // "exact" | "3sf" | "4sf" | "2dp"
+        showCurve: true,
+        highlightAngleMismatch: true,
+        selectedIds: [],
+        liveStudents: new Map(),   // studentId -> student object
+        connections: new Map(),    // peerId -> { conn, studentId }
+        demoStudents: [],
+        peer: null,
+        connectionStatus: "connecting", // "connecting" | "live" | "error" | "offline"
+        statusMessage: "Starting room…",
+        customHost: "",
+        customPort: "",
+        customPath: "",
+        toastTimer: null,
+      };
+
+      // Restore optional saved server settings
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        if (saved.customHost) state.customHost = saved.customHost;
+        if (saved.customPort) state.customPort = saved.customPort;
+        if (saved.customPath) state.customPath = saved.customPath;
+      } catch (_) {}
+
+      const qs = new URLSearchParams(window.location.search);
+      if (qs.get("room")) state.roomCode = formatRoomCode(qs.get("room"));
+      if (qs.get("demo") === "1") state.demoMode = true;
+
+      // DOM refs
+      const el = {
+        statusPill: document.getElementById("statusPill"),
+        statusText: document.getElementById("statusText"),
+        roundBadge: document.getElementById("roundBadge"),
+        toggleQrBtn: document.getElementById("toggleQrBtn"),
+        toggleNamesBtn: document.getElementById("toggleNamesBtn"),
+        toggleDemoBtn: document.getElementById("toggleDemoBtn"),
+        newQuestionBtn: document.getElementById("newQuestionBtn"),
+        settingsBtn: document.getElementById("settingsBtn"),
+        topGrid: document.getElementById("topGrid"),
+        joinCard: document.getElementById("joinCard"),
+        qrWrap: document.getElementById("qrWrap"),
+        codeBox: document.getElementById("codeBox"),
+        roomCodeText: document.getElementById("roomCodeText"),
+        regenRoomBtn: document.getElementById("regenRoomBtn"),
+        rankedStats: document.getElementById("rankedStats"),
+        filterBtn: document.getElementById("filterBtn"),
+        filterSummary: document.getElementById("filterSummary"),
+        filterPopover: document.getElementById("filterPopover"),
+        toleranceGroup: document.getElementById("toleranceGroup"),
+        curveToggle: document.getElementById("curveToggle"),
+        angleHighlightToggle: document.getElementById("angleHighlightToggle"),
+        chartStage: document.getElementById("chartStage"),
+        densitySvg: document.getElementById("densitySvg"),
+        bucketsRow: document.getElementById("bucketsRow"),
+        otherCluster: document.getElementById("otherCluster"),
+        otherList: document.getElementById("otherList"),
+        pendingTitle: document.getElementById("pendingTitle"),
+        pendingDots: document.getElementById("pendingDots"),
+        selectedChip: document.getElementById("selectedChip"),
+        workflowsGrid: document.getElementById("workflowsGrid"),
+        settingsModal: document.getElementById("settingsModal"),
+        closeSettingsBtn: document.getElementById("closeSettingsBtn"),
+        peerHostInput: document.getElementById("peerHostInput"),
+        peerPortInput: document.getElementById("peerPortInput"),
+        peerPathInput: document.getElementById("peerPathInput"),
+        copyJoinLinkBtn: document.getElementById("copyJoinLinkBtn"),
+        resetServerBtn: document.getElementById("resetServerBtn"),
+        applyServerBtn: document.getElementById("applyServerBtn"),
+        toast: document.getElementById("toast"),
+      };
+
+      function generateRoomCode() {
+        const chars = [];
+        for (let i = 0; i < 5; i++) {
+          chars.push(ROOM_ALPHABET[Math.floor(Math.random() * ROOM_ALPHABET.length)]);
+        }
+        return `${chars[0]}${chars[1]}-${chars[2]}${chars[3]}${chars[4]}`;
+      }
+
+      function stripRoomCode(code) {
+        return String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+      }
+
+      function formatRoomCode(code) {
+        const raw = stripRoomCode(code);
+        if (raw.length <= 2) return raw;
+        return `${raw.slice(0, 2)}-${raw.slice(2)}`;
+      }
+
+      function buildJoinURL() {
+        const params = new URLSearchParams();
+        params.set("room", state.roomCode);
+        if (state.customHost.trim()) params.set("host", state.customHost.trim());
+        if (state.customPort.trim()) params.set("port", state.customPort.trim());
+        if (state.customPath.trim() && state.customPath.trim() !== "/") {
+          params.set("path", state.customPath.trim());
+        }
+        return `https://cal-fx.com/join/?${params.toString()}`;
+      }
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2000);
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function buildDemoStudents() {
+        const make = (id, initials, name, numericAns, ansFormatted, angleUnit, keystrokes, steps, extra = {}) => ({
+          id,
+          initials,
+          name,
+          submitted: numericAns !== null || extra.submitted === true,
+          numericAns,
+          isComplex: Boolean(extra.isComplex),
+          ansFormatted,
+          angleUnit,
+          mode: extra.mode || "COMP",
+          model: extra.model || "fx-50FH II",
+          keystrokes,
+          steps,
+          updatedAt: Date.now() - Math.floor(Math.random() * 15000),
+        });
+
+        const radSteps = [
+          { expr: "24² × sin(70)", result: "445.79" },
+          { expr: "Ans ÷ 9.81", result: "45.4421" },
+        ];
+        const fastSteps = [
+          { expr: "24² × sin(70)", result: "541.26" },
+          { expr: "Ans ÷ 9.81", result: "55.1715" },
+        ];
+        const twoStepSteps = [
+          { expr: "2 × 35", result: "70" },
+          { expr: "24² × sin(Ans)", result: "541.26" },
+          { expr: "Ans ÷ 9.81", result: "55.1715" },
+        ];
+
+        return [
+          // Peak 45.44 (RAD mismatch = 7 students)
+          make("s-sa", "SA", "Sam Au", 45.4421, "45.4421", "RAD", 18, radSteps),
+          make("s-ew", "EW", "Emily Wong", 45.4421, "45.4421", "RAD", 19, radSteps),
+          make("s-lc", "LC", "Lucas Chan", 45.4421, "45.4421", "RAD", 21, radSteps),
+          make("s-kt", "KT", "Katie Tse", 45.4421, "45.4421", "RAD", 22, radSteps),
+          make("s-jl", "JL", "Jason Lam", 45.4421, "45.4421", "RAD", 20, radSteps),
+          make("s-rw", "RW", "Rachel Wu", 45.4421, "45.4421", "RAD", 24, radSteps),
+          make("s-an", "AN", "Alex Ng", 45.4421, "45.4421", "RAD", 23, radSteps),
+
+          // Isolated 48.20 (2 students)
+          make("s-th", "TH", "Toby Ho", 48.20, "48.20", "DEG", 17, [{ expr: "24² × sin(60) ÷ 10.35", result: "48.20" }]),
+          make("s-vs", "VS", "Vivian Siu", 48.20, "48.20", "DEG", 20, [{ expr: "48.2", result: "48.20" }]),
+
+          // Isolated 51.60 (1 student)
+          make("s-ch", "CH", "Chris Hui", 51.60, "51.60", "DEG", 16, [{ expr: "576 × 0.896 ÷ 10", result: "51.60" }]),
+
+          // Peak 55.17 (DEG correct = 12 students)
+          make("s-ml", "ML", "Maya Lee", 55.1715, "55.1715", "DEG", 19, twoStepSteps),
+          make("s-dp", "DP", "David Pang", 55.1715, "55.1715", "DEG", 14, fastSteps),
+          make("s-nk", "NK", "Noah Kwok", 55.1715, "55.1715", "DEG", 16, fastSteps),
+          make("s-ap", "AP", "Amy Poon", 55.1715, "55.1715", "DEG", 17, fastSteps),
+          make("s-rj", "RJ", "Ryan Jim", 55.1715, "55.1715", "DEG", 18, fastSteps),
+          make("s-kp", "KP", "Kelly Pak", 55.1715, "55.1715", "DEG", 18, twoStepSteps),
+          make("s-tm", "TM", "Tessa Mak", 55.1715, "55.1715", "DEG", 20, fastSteps),
+          make("s-gh", "GH", "Gavin Ho", 55.1715, "55.1715", "DEG", 21, twoStepSteps),
+          make("s-bm", "BM", "Ben Mok", 55.1715, "55.1715", "DEG", 19, fastSteps),
+          make("s-ol", "OL", "Olivia Lau", 55.1715, "55.1715", "DEG", 22, fastSteps),
+          make("s-zy", "ZY", "Zoe Yip", 55.1715, "55.1715", "DEG", 15, fastSteps),
+          make("s-hk", "HK", "Henry Ko", 55.1715, "55.1715", "DEG", 19, twoStepSteps),
+
+          // Outlier 68.90 (1 student)
+          make("s-al", "AL", "Aaron Lo", 68.90, "68.90", "DEG", 15, [{ expr: "24² ÷ 8.36", result: "68.90" }]),
+
+          // One more near 55.17 -> 24 submitted total
+          make("s-wy", "WY", "Wendy Yu", 55.1715, "55.1715", "DEG", 17, fastSteps),
+
+          // Not submitted (2 students)
+          make("s-ez", "EZ", "Ethan Zhou", null, "", "DEG", 0, [], { submitted: false }),
+          make("s-mr", "MR", "Mia Ren", null, "", "DEG", 0, [], { submitted: false }),
+        ];
+      }
+
+      function activeStudents() {
+        if (state.demoMode) return state.demoStudents;
+        return Array.from(state.liveStudents.values());
+      }
+
+      function sigFigKey(num, tol) {
+        if (!Number.isFinite(num)) return null;
+        if (tol === "exact") return String(num);
+        if (tol === "2dp") return (Math.abs(num) < 1e-12 ? 0 : num).toFixed(2);
+        const sf = tol === "3sf" ? 3 : 4;
+        if (Math.abs(num) < 1e-12) return "0";
+        return Number(num.toPrecision(sf)).toString();
+      }
+
+      function formatBucketValue(val, tol) {
+        if (tol === "2dp") return Number(val).toFixed(2);
+        if (tol === "exact") {
+          const s = String(val);
+          return s.length > 8 ? Number(val).toPrecision(6) : s;
+        }
+        const sf = tol === "3sf" ? 3 : 4;
+        const rounded = Number(val.toPrecision(sf));
+        if (Math.abs(rounded) >= 1 && Math.abs(rounded) < 1000 && Number.isInteger(Math.round(rounded * 100) / 100)) {
+          return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
+        }
+        return String(rounded);
+      }
+
+      function dominantAngleUnit(students) {
+        const counts = {};
+        for (const s of students) {
+          if (!s.submitted || !s.angleUnit) continue;
+          counts[s.angleUnit] = (counts[s.angleUnit] || 0) + 1;
+        }
+        let best = "DEG";
+        let max = 0;
+        for (const [k, v] of Object.entries(counts)) {
+          if (v > max) { max = v; best = k; }
+        }
+        return best;
+      }
+
+      function toggleStudentSelection(id) {
+        const idx = state.selectedIds.indexOf(id);
+        if (idx >= 0) {
+          state.selectedIds.splice(idx, 1);
+        } else {
+          if (state.selectedIds.length >= 4) {
+            state.selectedIds.shift();
+          }
+          state.selectedIds.push(id);
+        }
+        render();
+      }
+
+      function renderToolbar() {
+        el.roundBadge.textContent = `Q${state.round}`;
+        el.toggleQrBtn.textContent = state.qrCollapsed ? "Show QR" : "Hide QR";
+        el.toggleQrBtn.classList.toggle("active", state.qrCollapsed);
+        el.toggleNamesBtn.classList.toggle("active", state.showNames);
+        el.toggleDemoBtn.classList.toggle("active", state.demoMode);
+        el.topGrid.classList.toggle("qr-collapsed", state.qrCollapsed);
+        el.joinCard.style.display = state.qrCollapsed ? "none" : "flex";
+
+        el.statusPill.className = "status-pill";
+        if (state.demoMode) {
+          el.statusPill.classList.add("demo");
+          el.statusText.textContent = "Demo Class (26)";
+        } else if (state.connectionStatus === "live") {
+          el.statusPill.classList.add("live");
+          el.statusText.textContent = `Live · ${state.roomCode}`;
+        } else if (state.connectionStatus === "error") {
+          el.statusPill.classList.add("error");
+          el.statusText.textContent = state.statusMessage || "Signaling error";
+        } else {
+          el.statusPill.classList.add("connecting");
+          el.statusText.textContent = state.statusMessage || "Connecting…";
+        }
+      }
+
+      function renderJoinCard() {
+        el.roomCodeText.textContent = state.roomCode;
+        el.qrWrap.innerHTML = MiniQR.encodeSVG(buildJoinURL());
+      }
+
+      function renderRankedChart() {
+        const students = activeStudents();
+        const submitted = students.filter((s) => s.submitted);
+        const pending = students.filter((s) => !s.submitted);
+        const domAngle = dominantAngleUnit(submitted);
+
+        const realSubmitted = [];
+        const otherSubmitted = [];
+        for (const s of submitted) {
+          if (!s.isComplex && typeof s.numericAns === "number" && Number.isFinite(s.numericAns)) {
+            realSubmitted.push(s);
+          } else {
+            otherSubmitted.push(s);
+          }
+        }
+
+        // Group real answers by tolerance
+        const map = new Map();
+        for (const s of realSubmitted) {
+          const key = sigFigKey(s.numericAns, state.tolerance);
+          if (!key) { otherSubmitted.push(s); continue; }
+          if (!map.has(key)) {
+            map.set(key, { key, value: Number(key), label: formatBucketValue(Number(key), state.tolerance), students: [] });
+          }
+          map.get(key).students.push(s);
+        }
+        const buckets = Array.from(map.values()).sort((a, b) => a.value - b.value);
+
+        // Peak detection
+        let statsText = `${submitted.length}/${students.length} submitted`;
+        if (buckets.length > 0) {
+          const maxCount = Math.max(...buckets.map((b) => b.students.length));
+          if (maxCount >= 2) {
+            const peaks = buckets.filter((b) => b.students.length === maxCount || (b.students.length >= Math.max(3, maxCount * 0.45)));
+            if (peaks.length > 0 && peaks.length <= 3) {
+              statsText += ` · Peaks: ${peaks.map((p) => p.label).join(" & ")}`;
+            }
+          }
+        }
+        el.rankedStats.textContent = statsText;
+
+        const tolLabels = { exact: "Exact", "3sf": "3 s.f.", "4sf": "4 s.f.", "2dp": "2 d.p." };
+        el.filterSummary.textContent = tolLabels[state.tolerance] || "4 s.f.";
+
+        // Render buckets
+        el.bucketsRow.innerHTML = "";
+        if (buckets.length === 0) {
+          el.densitySvg.innerHTML = "";
+          el.bucketsRow.innerHTML = `<div class="chart-empty">
+            <div>Waiting for student calculations in <strong>${escapeHtml(state.roomCode)}</strong></div>
+            <div style="font-size:12px;">Students scan the QR code or press Connect in cal-fx, then every Ans change appears live here.</div>
+          </div>`;
+        } else {
+          for (const bucket of buckets) {
+            const col = document.createElement("div");
+            col.className = "bucket-col";
+            const useTwoCol = bucket.students.length >= 4;
+            const maxVisible = useTwoCol ? 8 : 4;
+            // Show selected students first so they're always visible inside stacked columns
+            const sorted = [...bucket.students].sort((a, b) => {
+              const aSel = state.selectedIds.includes(a.id) ? 0 : 1;
+              const bSel = state.selectedIds.includes(b.id) ? 0 : 1;
+              return aSel - bSel;
+            });
+            const visible = sorted.slice(0, maxVisible);
+            const overflowCount = sorted.length - visible.length;
+
+            if (overflowCount > 0) {
+              const badge = document.createElement("button");
+              badge.type = "button";
+              badge.className = "bucket-overflow";
+              badge.textContent = `+${overflowCount}`;
+              badge.title = sorted.slice(maxVisible).map((s) => `${s.initials} (${s.name || s.initials})`).join(", ");
+              badge.addEventListener("click", () => toggleStudentSelection(sorted[maxVisible].id));
+              col.appendChild(badge);
+            }
+
+            const stack = document.createElement("div");
+            stack.className = `bucket-stack${useTwoCol ? " two-col" : ""}`;
+            const ordered = useTwoCol ? visible : [...visible].reverse();
+            for (const s of ordered) {
+              const isSelected = state.selectedIds.includes(s.id);
+              const isMismatch = state.highlightAngleMismatch && s.angleUnit && s.angleUnit !== domAngle;
+              const dot = document.createElement("button");
+              dot.type = "button";
+              dot.className = `student-dot${isMismatch ? " angle-mismatch" : ""}${isSelected ? " selected" : ""}`;
+              dot.textContent = s.initials;
+              dot.title = `${s.name || s.initials} · ${s.ansFormatted} (${s.angleUnit || "DEG"})`;
+              dot.addEventListener("click", () => toggleStudentSelection(s.id));
+              stack.appendChild(dot);
+            }
+            col.appendChild(stack);
+
+            const lbl = document.createElement("div");
+            lbl.className = "bucket-label";
+            lbl.textContent = bucket.label;
+            col.appendChild(lbl);
+
+            el.bucketsRow.appendChild(col);
+          }
+          requestAnimationFrame(() => drawDensityCurve(buckets));
+        }
+
+        // Complex / Other cluster
+        if (otherSubmitted.length > 0) {
+          el.otherCluster.hidden = false;
+          el.otherList.innerHTML = "";
+          for (const s of otherSubmitted) {
+            const isSelected = state.selectedIds.includes(s.id);
+            const row = document.createElement("div");
+            row.className = "other-item";
+            const dot = document.createElement("button");
+            dot.type = "button";
+            dot.className = `student-dot${isSelected ? " selected" : ""}`;
+            dot.style.width = "28px";
+            dot.style.height = "28px";
+            dot.style.fontSize = "10px";
+            dot.textContent = s.initials;
+            dot.addEventListener("click", () => toggleStudentSelection(s.id));
+            const val = document.createElement("span");
+            val.className = "other-val";
+            val.textContent = s.ansFormatted || "—";
+            row.appendChild(dot);
+            row.appendChild(val);
+            el.otherList.appendChild(row);
+          }
+        } else {
+          el.otherCluster.hidden = true;
+        }
+
+        // Pending tray
+        el.pendingTitle.textContent = `Not submitted (${pending.length})`;
+        el.pendingDots.innerHTML = "";
+        for (const s of pending) {
+          const dot = document.createElement("span");
+          dot.className = "student-dot pending";
+          dot.textContent = s.initials;
+          dot.title = `${s.name || s.initials} — not yet submitted for Q${state.round}`;
+          el.pendingDots.appendChild(dot);
+        }
+      }
+
+      function drawDensityCurve(buckets) {
+        if (!state.showCurve || buckets.length < 2) {
+          el.densitySvg.innerHTML = "";
+          return;
+        }
+        const stageRect = el.chartStage.getBoundingClientRect();
+        const width = Math.max(200, stageRect.width);
+        const height = Math.max(120, stageRect.height - 30);
+        const cols = Array.from(el.bucketsRow.children);
+        if (cols.length !== buckets.length) return;
+
+        const maxCount = Math.max(...buckets.map((b) => b.students.length), 1);
+        const pts = cols.map((col, idx) => {
+          const r = col.getBoundingClientRect();
+          const cx = r.left - stageRect.left + r.width / 2;
+          const norm = buckets[idx].students.length / maxCount;
+          const cy = height - 10 - norm * (height - 24);
+          return { x: cx, y: cy };
+        });
+
+        const baseY = height;
+        let lineD = `M 0 ${baseY - 4} `;
+        const first = pts[0];
+        lineD += `C ${first.x * 0.45} ${baseY - 4}, ${first.x * 0.55} ${first.y}, ${first.x} ${first.y} `;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i];
+          const p1 = pts[i + 1];
+          const midX = (p0.x + p1.x) / 2;
+          lineD += `C ${midX} ${p0.y}, ${midX} ${p1.y}, ${p1.x} ${p1.y} `;
+        }
+        const last = pts[pts.length - 1];
+        const rightCp = last.x + (width - last.x) * 0.55;
+        lineD += `C ${rightCp} ${last.y}, ${last.x + (width - last.x) * 0.45} ${baseY - 4}, ${width} ${baseY - 4}`;
+
+        const areaD = `${lineD} L ${width} ${baseY} L 0 ${baseY} Z`;
+        el.densitySvg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        el.densitySvg.innerHTML = `
+          <path d="${areaD}" fill="rgba(182, 116, 76, 0.14)" />
+          <path d="${lineD}" fill="none" stroke="rgba(166, 98, 56, 0.72)" stroke-width="2" stroke-linecap="round" />
+        `;
+      }
+
+      function computeSmartTag(student, submitted, domAngle) {
+        if (state.highlightAngleMismatch && student.angleUnit && student.angleUnit !== domAngle) {
+          return { text: `${student.angleUnit} mode`, warn: true };
+        }
+        const sameAns = submitted.filter((s) => !s.isComplex && student.numericAns !== null && s.numericAns !== null && sigFigKey(s.numericAns, state.tolerance) === sigFigKey(student.numericAns, state.tolerance));
+        const validKeys = sameAns.filter((s) => s.keystrokes > 0);
+        if (validKeys.length >= 2) {
+          const minK = Math.min(...validKeys.map((s) => s.keystrokes));
+          if (student.keystrokes === minK) return { text: "Fastest", warn: false };
+        }
+        if ((student.steps || []).some((st) => String(st.expr || "").includes("Ans"))) {
+          return { text: `${Math.max(1, student.steps.length - 1)}-step Ans`, warn: false };
+        }
+        return { text: student.model || "cal-fx", warn: false };
+      }
+
+      function renderWorkflows() {
+        const students = activeStudents();
+        const byId = new Map(students.map((s) => [s.id, s]));
+        state.selectedIds = state.selectedIds.filter((id) => byId.has(id));
+        const selected = state.selectedIds.map((id) => byId.get(id)).filter(Boolean);
+        const submitted = students.filter((s) => s.submitted);
+        const domAngle = dominantAngleUnit(submitted);
+
+        el.selectedChip.textContent = `${selected.length} of 4 selected`;
+        el.workflowsGrid.innerHTML = "";
+
+        if (selected.length === 0) {
+          el.workflowsGrid.innerHTML = `<div class="wf-empty">Select 2–4 student circles on the distribution chart above to compare their calculator steps side by side.</div>`;
+          return;
+        }
+
+        for (const s of selected) {
+          const isMismatch = state.highlightAngleMismatch && s.angleUnit && s.angleUnit !== domAngle;
+          const tag = computeSmartTag(s, submitted, domAngle);
+          const steps = (s.steps && s.steps.length > 0)
+            ? s.steps
+            : (s.submitted ? [{ expr: s.ansFormatted, result: s.ansFormatted }] : []);
+
+          const card = document.createElement("article");
+          card.className = "workflow-card";
+
+          const stepsHtml = steps.length === 0
+            ? `<div style="color:var(--lcd-muted);font-size:12.5px;margin:auto;">No steps submitted yet for Q${state.round}</div>`
+            : steps.map((st, i) => `
+              <div class="lcd-step">
+                <div class="lcd-step-num">Step ${i + 1}</div>
+                <div class="lcd-step-row">
+                  <span class="lcd-expr">${escapeHtml(st.expr)}</span>
+                  <span class="lcd-res">= ${escapeHtml(st.result)}</span>
+                </div>
+              </div>
+            `).join("");
+
+          const keyLabel = s.keystrokes > 0 ? `${s.keystrokes} keystrokes` : (s.model || "Synced");
+          const nameLine = state.showNames && s.name ? `<span>${escapeHtml(s.name)} ·</span>` : "";
+
+          card.innerHTML = `
+            <div class="wf-head">
+              <div class="wf-id">
+                <span class="student-dot selected${isMismatch ? " angle-mismatch" : ""}" style="cursor:default;box-shadow:none;">${escapeHtml(s.initials)}</span>
+                <div class="wf-meta">
+                  <div class="wf-primary">${escapeHtml(keyLabel)}</div>
+                  <div class="wf-secondary">${nameLine}<span class="wf-tag${tag.warn ? " warn" : ""}">${escapeHtml(tag.text)}</span></div>
+                </div>
+              </div>
+              <button type="button" class="wf-close" title="Remove from comparison" aria-label="Remove">×</button>
+            </div>
+            <div class="lcd-steps">${stepsHtml}</div>
+            <div class="wf-footer">
+              <span class="ans-pill">Ans</span>
+              <span class="wf-ans-val">${escapeHtml(s.ansFormatted || "—")}</span>
+            </div>
+          `;
+          card.querySelector(".wf-close").addEventListener("click", () => toggleStudentSelection(s.id));
+          el.workflowsGrid.appendChild(card);
+        }
+      }
+
+      function render() {
+        renderToolbar();
+        renderJoinCard();
+        renderRankedChart();
+        renderWorkflows();
+      }
+
+      // WebRTC Host via PeerJS
+      function broadcast(msg) {
+        for (const entry of state.connections.values()) {
+          if (entry.conn && entry.conn.open) {
+            try { entry.conn.send(msg); } catch (_) {}
+          }
+        }
+      }
+
+      function handleStudentMessage(conn, raw) {
+        let msg = raw;
+        if (typeof raw === "string") {
+          try { msg = JSON.parse(raw); } catch (_) { return; }
+        }
+        if (!msg || typeof msg !== "object") return;
+
+        if (msg.type === "join") {
+          const sid = String(msg.studentId || conn.peer);
+          state.connections.set(conn.peer, { conn, studentId: sid });
+          const existing = state.liveStudents.get(sid);
+          state.liveStudents.set(sid, {
+            id: sid,
+            initials: String(msg.initials || "ST").toUpperCase().slice(0, 2),
+            name: String(msg.name || ""),
+            submitted: existing ? existing.submitted : false,
+            numericAns: existing ? existing.numericAns : null,
+            isComplex: existing ? existing.isComplex : false,
+            ansFormatted: existing ? existing.ansFormatted : "",
+            angleUnit: String(msg.angleUnit || "DEG"),
+            mode: String(msg.mode || "COMP"),
+            model: String(msg.model || "cal-fx"),
+            keystrokes: existing ? existing.keystrokes : 0,
+            steps: existing ? existing.steps : [],
+            updatedAt: Date.now(),
+          });
+          try {
+            conn.send({ type: "welcome", room: state.roomCode, round: state.round });
+          } catch (_) {}
+          if (!state.demoMode) render();
+          return;
+        }
+
+        if (msg.type === "update") {
+          const sid = String(msg.studentId || conn.peer);
+          state.connections.set(conn.peer, { conn, studentId: sid });
+          const numericAns = (typeof msg.numericAns === "number" && Number.isFinite(msg.numericAns))
+            ? msg.numericAns
+            : null;
+          state.liveStudents.set(sid, {
+            id: sid,
+            initials: String(msg.initials || "ST").toUpperCase().slice(0, 2),
+            name: String(msg.name || ""),
+            submitted: true,
+            numericAns,
+            isComplex: Boolean(msg.isComplex) || numericAns === null,
+            ansFormatted: String(msg.ansFormatted ?? (numericAns !== null ? numericAns : "")),
+            angleUnit: String(msg.angleUnit || "DEG"),
+            mode: String(msg.mode || "COMP"),
+            model: String(msg.model || "cal-fx"),
+            keystrokes: Number(msg.keystrokes || 0),
+            steps: Array.isArray(msg.steps) ? msg.steps.slice(-20) : [],
+            updatedAt: Date.now(),
+          });
+          if (state.selectedIds.length < 3 && !state.selectedIds.includes(sid) && !state.demoMode) {
+            state.selectedIds.push(sid);
+          }
+          if (!state.demoMode) render();
+          return;
+        }
+
+        if (msg.type === "ping") {
+          try { conn.send({ type: "pong" }); } catch (_) {}
+        }
+      }
+
+      async function startPeerHost() {
+        if (state.peer) {
+          try { state.peer.destroy(); } catch (_) {}
+          state.peer = null;
+        }
+        state.connections.clear();
+        state.connectionStatus = "connecting";
+        state.statusMessage = "Connecting to signaling…";
+        renderToolbar();
+
+        try {
+          await loadPeerJSLibrary();
+        } catch (err) {
+          state.connectionStatus = "error";
+          state.statusMessage = "Offline / PeerJS blocked";
+          renderToolbar();
+          return;
+        }
+
+        const peerId = `calfx-room-${stripRoomCode(state.roomCode)}`;
+        const opts = { debug: 0 };
+        if (state.customHost.trim()) {
+          opts.host = state.customHost.trim();
+          opts.secure = true;
+          if (state.customPort.trim()) opts.port = Number(state.customPort.trim());
+          if (state.customPath.trim()) opts.path = state.customPath.trim();
+        }
+
+        const peer = new window.Peer(peerId, opts);
+        state.peer = peer;
+
+        peer.on("open", () => {
+          state.connectionStatus = "live";
+          state.statusMessage = `Live · ${state.roomCode}`;
+          renderToolbar();
+        });
+
+        peer.on("connection", (conn) => {
+          conn.on("data", (data) => handleStudentMessage(conn, data));
+          conn.on("close", () => {
+            const meta = state.connections.get(conn.peer);
+            state.connections.delete(conn.peer);
+            if (meta && meta.studentId) {
+              // Keep submitted students visible during the question; remove only unsubmitted disconnects
+              const st = state.liveStudents.get(meta.studentId);
+              if (st && !st.submitted) {
+                state.liveStudents.delete(meta.studentId);
+                if (!state.demoMode) render();
+              }
+            }
+          });
+        });
+
+        peer.on("error", (err) => {
+          state.connectionStatus = "error";
+          state.statusMessage = err && err.type === "unavailable-id" ? "Room code in use" : (err?.message || "Connection error");
+          renderToolbar();
+        });
+
+        peer.on("disconnected", () => {
+          if (!peer.destroyed) {
+            try { peer.reconnect(); } catch (_) {}
+          }
+        });
+      }
+
+      // Event wiring
+      el.toggleQrBtn.addEventListener("click", () => {
+        state.qrCollapsed = !state.qrCollapsed;
+        render();
+      });
+
+      el.toggleNamesBtn.addEventListener("click", () => {
+        state.showNames = !state.showNames;
+        render();
+      });
+
+      el.toggleDemoBtn.addEventListener("click", () => {
+        state.demoMode = !state.demoMode;
+        if (state.demoMode) {
+          state.demoStudents = buildDemoStudents();
+          state.selectedIds = ["s-dp", "s-ml", "s-sa"];
+        } else {
+          state.selectedIds = [];
+        }
+        render();
+      });
+
+      el.newQuestionBtn.addEventListener("click", () => {
+        state.round += 1;
+        state.selectedIds = [];
+        if (state.demoMode) {
+          for (const s of state.demoStudents) {
+            s.submitted = false;
+            s.numericAns = null;
+            s.ansFormatted = "";
+            s.steps = [];
+            s.keystrokes = 0;
+          }
+          showToast(`Started Q${state.round} (Demo)`);
+        } else {
+          for (const s of state.liveStudents.values()) {
+            s.submitted = false;
+            s.numericAns = null;
+            s.ansFormatted = "";
+            s.steps = [];
+            s.keystrokes = 0;
+          }
+          broadcast({ type: "roundReset", round: state.round });
+          showToast(`New Question Q${state.round} sent`);
+        }
+        render();
+      });
+
+      el.regenRoomBtn.addEventListener("click", () => {
+        state.roomCode = generateRoomCode();
+        state.liveStudents.clear();
+        state.selectedIds = [];
+        render();
+        startPeerHost();
+        showToast(`New room code: ${state.roomCode}`);
+      });
+
+      el.codeBox.addEventListener("click", () => {
+        navigator.clipboard?.writeText(state.roomCode).catch(() => {});
+        showToast(`Copied room code ${state.roomCode}`);
+      });
+
+      el.filterBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        el.filterPopover.classList.toggle("open");
+      });
+      document.addEventListener("click", (e) => {
+        if (!el.filterPopover.contains(e.target) && e.target !== el.filterBtn) {
+          el.filterPopover.classList.remove("open");
+        }
+      });
+
+      el.toleranceGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        state.tolerance = btn.dataset.tol;
+        for (const b of el.toleranceGroup.querySelectorAll(".seg-btn")) {
+          b.classList.toggle("active", b === btn);
+        }
+        render();
+      });
+
+      el.curveToggle.addEventListener("change", () => {
+        state.showCurve = el.curveToggle.checked;
+        renderRankedChart();
+      });
+      el.angleHighlightToggle.addEventListener("change", () => {
+        state.highlightAngleMismatch = el.angleHighlightToggle.checked;
+        render();
+      });
+
+      // Settings modal
+      el.settingsBtn.addEventListener("click", () => {
+        el.peerHostInput.value = state.customHost;
+        el.peerPortInput.value = state.customPort;
+        el.peerPathInput.value = state.customPath;
+        el.settingsModal.classList.add("open");
+      });
+      el.closeSettingsBtn.addEventListener("click", () => el.settingsModal.classList.remove("open"));
+      el.settingsModal.addEventListener("click", (e) => {
+        if (e.target === el.settingsModal) el.settingsModal.classList.remove("open");
+      });
+      el.copyJoinLinkBtn.addEventListener("click", () => {
+        const url = buildJoinURL();
+        navigator.clipboard?.writeText(url).catch(() => {});
+        showToast("Copied calfx://join link");
+      });
+      el.resetServerBtn.addEventListener("click", () => {
+        el.peerHostInput.value = "";
+        el.peerPortInput.value = "";
+        el.peerPathInput.value = "/";
+      });
+      el.applyServerBtn.addEventListener("click", () => {
+        state.customHost = el.peerHostInput.value.trim();
+        state.customPort = el.peerPortInput.value.trim();
+        state.customPath = el.peerPathInput.value.trim();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            customHost: state.customHost,
+            customPort: state.customPort,
+            customPath: state.customPath,
+          }));
+        } catch (_) {}
+        el.settingsModal.classList.remove("open");
+        renderJoinCard();
+        startPeerHost();
+        showToast("Reconnecting signaling server…");
+      });
+
+      window.addEventListener("resize", () => {
+        if (!state.demoMode && state.liveStudents.size === 0) return;
+        renderRankedChart();
+      });
+
+      // Boot
+      if (state.demoMode) {
+        state.demoStudents = buildDemoStudents();
+        state.selectedIds = ["s-dp", "s-ml", "s-sa"];
+      }
+      render();
+      if (!state.demoMode) {
+        startPeerHost();
+      } else {
+        // Keep demo mode snappy and offline-friendly; user can toggle Demo Class off to go live
+        startPeerHost();
+      }
+    })();
+  </script>
+</body>
+</html>
