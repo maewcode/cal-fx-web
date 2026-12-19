@@ -1073,6 +1073,73 @@
       grid-template-columns: 1fr 110px;
       gap: 10px;
     }
+    .modal-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+    .model-lock-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .model-lock-tile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #FAFAFB;
+      font-size: 13px;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .model-lock-tile:hover { background: var(--surface-muted); }
+    .model-lock-tile.checked {
+      background: var(--terracotta-soft);
+      border-color: #DFBDA9;
+      color: var(--terracotta);
+    }
+    .model-lock-tile input {
+      accent-color: var(--terracotta);
+      margin: 0;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+    .model-lock-presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .preset-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .preset-btn:hover { background: var(--surface-muted); color: var(--ink); }
+    .model-lock-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .model-lock-chip:hover { border-color: var(--border-strong); color: var(--ink); }
+    .model-lock-chip[hidden] { display: none !important; }
     .toast {
       position: fixed;
       bottom: 20px;
@@ -1122,6 +1189,7 @@
           <span id="statusText">Starting room…</span>
         </span>
         <span id="roundBadge" class="round-badge">Q1</span>
+        <button id="modelLockChip" class="model-lock-chip" type="button" title="Allowed calculator models (click to configure)">🔒 50FH · 3650P</button>
         <button id="compactCodeChip" class="compact-code-chip" type="button" title="Click to copy room code" hidden>Code: 4B-928</button>
       </div>
 
@@ -1246,26 +1314,61 @@
     </section>
   </div>
 
-  <!-- Server & Room Settings Modal -->
+  <!-- Classroom Settings Modal -->
   <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
     <div class="modal-card">
       <div class="modal-head">
-        <h2 id="settingsHeading">Signaling &amp; Room Settings</h2>
+        <h2 id="settingsHeading">Classroom Settings</h2>
         <button id="closeSettingsBtn" class="wf-close" type="button" aria-label="Close">×</button>
       </div>
-      <div class="field-row">
-        <div class="field">
-          <label for="peerHostInput">PeerJS Host (blank = default 0.peerjs.com)</label>
-          <input id="peerHostInput" type="text" placeholder="0.peerjs.com" />
+
+      <div class="field" style="gap:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <label style="font-size:13px;color:var(--ink);">Model Lock (Allowed Calculators)</label>
+          <div class="model-lock-presets">
+            <button id="presetDseBtn" class="preset-btn" type="button">50FH + 3650P</button>
+            <button id="presetAllModelsBtn" class="preset-btn" type="button">Allow All 4</button>
+          </div>
         </div>
-        <div class="field">
-          <label for="peerPortInput">Port</label>
-          <input id="peerPortInput" type="number" placeholder="443" />
+        <div class="model-lock-grid" id="modelLockGrid">
+          <label class="model-lock-tile checked">
+            <input type="checkbox" data-model="fx-50FH II" checked />
+            <span>fx-50FH II</span>
+          </label>
+          <label class="model-lock-tile checked">
+            <input type="checkbox" data-model="fx-3650P II" checked />
+            <span>fx-3650P II</span>
+          </label>
+          <label class="model-lock-tile">
+            <input type="checkbox" data-model="fx-991EX" />
+            <span>fx-991EX</span>
+          </label>
+          <label class="model-lock-tile">
+            <input type="checkbox" data-model="fx-991CW 2ed" />
+            <span>fx-991CW 2ed</span>
+          </label>
         </div>
+        <span style="font-size:11.5px;color:var(--ink-subtle);">Students connected to this room are automatically switched and restricted to the checked models. Disconnect unlocks all models.</span>
       </div>
-      <div class="field">
-        <label for="peerPathInput">Path</label>
-        <input id="peerPathInput" type="text" placeholder="/" />
+
+      <div class="modal-divider"></div>
+
+      <div class="field" style="gap:10px;">
+        <label style="font-size:13px;color:var(--ink);">Signaling Server</label>
+        <div class="field-row">
+          <div class="field">
+            <label for="peerHostInput">PeerJS Host (blank = default 0.peerjs.com)</label>
+            <input id="peerHostInput" type="text" placeholder="0.peerjs.com" />
+          </div>
+          <div class="field">
+            <label for="peerPortInput">Port</label>
+            <input id="peerPortInput" type="number" placeholder="443" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="peerPathInput">Path</label>
+          <input id="peerPathInput" type="text" placeholder="/" />
+        </div>
       </div>
       <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;padding-top:4px;">
         <button id="copyJoinLinkBtn" class="btn" type="button">Copy Join Link</button>
@@ -1657,6 +1760,15 @@
         { name: "Liu Hui", initials: "LH" },
       ];
 
+      const ALL_MODELS = ["fx-50FH II", "fx-3650P II", "fx-991EX", "fx-991CW 2ed"];
+      const DEFAULT_ALLOWED_MODELS = ["fx-50FH II", "fx-3650P II"];
+      const MODEL_SHORT_LABELS = {
+        "fx-50FH II": "50FH",
+        "fx-3650P II": "3650P",
+        "fx-991EX": "991EX",
+        "fx-991CW 2ed": "991CW",
+      };
+
       const state = {
         roomCode: generateRoomCode(),
         round: 1,
@@ -1671,6 +1783,7 @@
         frozenQueuedCount: 0,
         pseudonymMode: false,
         aliasMap: new Map(),       // studentId -> { name, initials }
+        allowedModels: [...DEFAULT_ALLOWED_MODELS],
         tolerance: "4sf",          // "exact" | "3sf" | "4sf" | "2dp"
         clusterMaxDots: 8,         // 0 = Count only, 4, 8, 999 = All
         showCurve: true,
@@ -1699,6 +1812,10 @@
         if (saved.customPath) state.customPath = saved.customPath;
         if (typeof saved.clusterMaxDots === "number") state.clusterMaxDots = saved.clusterMaxDots;
         if (typeof saved.showKeystrokeArc === "boolean") state.showKeystrokeArc = saved.showKeystrokeArc;
+        if (Array.isArray(saved.allowedModels)) {
+          const filtered = saved.allowedModels.filter((m) => ALL_MODELS.includes(m));
+          if (filtered.length > 0) state.allowedModels = filtered;
+        }
       } catch (_) {}
 
       const qs = new URLSearchParams(window.location.search);
@@ -1710,6 +1827,7 @@
         statusPill: document.getElementById("statusPill"),
         statusText: document.getElementById("statusText"),
         roundBadge: document.getElementById("roundBadge"),
+        modelLockChip: document.getElementById("modelLockChip"),
         compactCodeChip: document.getElementById("compactCodeChip"),
         toggleQrBtn: document.getElementById("toggleQrBtn"),
         toggleHideValuesBtn: document.getElementById("toggleHideValuesBtn"),
@@ -1752,6 +1870,9 @@
         clusterPopoverList: document.getElementById("clusterPopoverList"),
         settingsModal: document.getElementById("settingsModal"),
         closeSettingsBtn: document.getElementById("closeSettingsBtn"),
+        modelLockGrid: document.getElementById("modelLockGrid"),
+        presetDseBtn: document.getElementById("presetDseBtn"),
+        presetAllModelsBtn: document.getElementById("presetAllModelsBtn"),
         peerHostInput: document.getElementById("peerHostInput"),
         peerPortInput: document.getElementById("peerPortInput"),
         peerPathInput: document.getElementById("peerPathInput"),
@@ -1904,6 +2025,7 @@
             customPath: state.customPath,
             clusterMaxDots: state.clusterMaxDots,
             showKeystrokeArc: state.showKeystrokeArc,
+            allowedModels: state.allowedModels,
           }));
         } catch (_) {}
       }
@@ -2179,8 +2301,29 @@
         render();
       }
 
+      function broadcastModelLock() {
+        broadcast({ type: "modelLock", allowedModels: [...state.allowedModels] });
+      }
+
+      function syncModelLockUI() {
+        const inputs = el.modelLockGrid.querySelectorAll("input[data-model]");
+        for (const input of inputs) {
+          const checked = state.allowedModels.includes(input.dataset.model);
+          input.checked = checked;
+          input.closest(".model-lock-tile")?.classList.toggle("checked", checked);
+        }
+        if (state.allowedModels.length >= ALL_MODELS.length) {
+          el.modelLockChip.hidden = true;
+        } else {
+          el.modelLockChip.hidden = false;
+          const ordered = ALL_MODELS.filter((m) => state.allowedModels.includes(m));
+          el.modelLockChip.textContent = `🔒 ${ordered.map((m) => MODEL_SHORT_LABELS[m] || m).join(" · ")}`;
+        }
+      }
+
       function renderToolbar() {
         el.roundBadge.textContent = `Q${state.round}`;
+        syncModelLockUI();
         el.compactCodeChip.hidden = !state.qrCollapsed;
         el.compactCodeChip.textContent = `Code: ${state.roomCode}`;
 
@@ -2645,6 +2788,7 @@
               pseudonymMode: state.pseudonymMode,
               aliasName: alias ? alias.name : "",
               aliasInitials: alias ? alias.initials : "",
+              allowedModels: [...state.allowedModels],
             });
           } catch (_) {}
           if (!state.demoMode) {
@@ -2999,12 +3143,54 @@
         render();
       });
 
-      // Settings modal
-      el.settingsBtn.addEventListener("click", () => {
+      // Settings modal & Model Lock
+      function openSettingsModal() {
+        syncModelLockUI();
         el.peerHostInput.value = state.customHost;
         el.peerPortInput.value = state.customPort;
         el.peerPathInput.value = state.customPath;
         el.settingsModal.classList.add("open");
+      }
+      el.settingsBtn.addEventListener("click", openSettingsModal);
+      el.modelLockChip.addEventListener("click", openSettingsModal);
+      el.modelLockGrid.addEventListener("click", (e) => {
+        const input = e.target.closest("input[data-model]");
+        if (!input) return;
+        const model = input.dataset.model;
+        if (!input.checked && state.allowedModels.length <= 1 && state.allowedModels.includes(model)) {
+          e.preventDefault();
+          input.checked = true;
+          showToast("At least 1 calculator model must stay selected");
+          return;
+        }
+        if (input.checked) {
+          if (!state.allowedModels.includes(model)) state.allowedModels.push(model);
+        } else {
+          state.allowedModels = state.allowedModels.filter((m) => m !== model);
+        }
+        state.allowedModels = ALL_MODELS.filter((m) => state.allowedModels.includes(m));
+        persistSettings();
+        syncModelLockUI();
+        broadcastModelLock();
+        showToast(
+          state.allowedModels.length >= ALL_MODELS.length
+            ? "All 4 calculator models unlocked"
+            : `Model lock updated (${state.allowedModels.map((m) => MODEL_SHORT_LABELS[m]).join(" · ")})`
+        );
+      });
+      el.presetDseBtn.addEventListener("click", () => {
+        state.allowedModels = [...DEFAULT_ALLOWED_MODELS];
+        persistSettings();
+        syncModelLockUI();
+        broadcastModelLock();
+        showToast("Locked to fx-50FH II & fx-3650P II");
+      });
+      el.presetAllModelsBtn.addEventListener("click", () => {
+        state.allowedModels = [...ALL_MODELS];
+        persistSettings();
+        syncModelLockUI();
+        broadcastModelLock();
+        showToast("All 4 calculator models unlocked");
       });
       el.closeSettingsBtn.addEventListener("click", () => el.settingsModal.classList.remove("open"));
       el.settingsModal.addEventListener("click", (e) => {
