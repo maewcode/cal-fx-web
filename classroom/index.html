@@ -405,23 +405,25 @@
       position: relative;
       min-width: 0;
     }
-    .ranked-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      min-height: 22px;
-    }
     .ranked-hint {
       font-size: 12.5px;
       color: var(--ink-subtle);
     }
     .ranked-stats {
-      font-size: 12.5px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid var(--border);
+      font-size: 12px;
       color: var(--terracotta);
-      text-align: right;
-      margin-left: auto;
+      text-align: left;
+      margin-left: 0;
+      white-space: nowrap;
     }
     .filter-btn {
       display: inline-flex;
@@ -511,6 +513,17 @@
       flex: 1;
       min-width: 0;
       display: flex;
+    }
+    .chart-stats-anchor {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-width: calc(100% - 165px);
     }
     .chart-display-anchor {
       position: absolute;
@@ -1264,13 +1277,13 @@
 
       <!-- Right Card: Ranked Ans Distribution -->
       <article class="card ranked-card">
-        <div class="ranked-header">
-          <span id="frozenBanner" class="frozen-banner" hidden>Paused · live updates queued</span>
-          <div id="rankedStats" class="ranked-stats">0/0 submitted</div>
-        </div>
-
         <div class="chart-and-other">
           <div class="chart-stage-wrap">
+            <div class="chart-stats-anchor">
+              <div id="rankedStats" class="ranked-stats">0/0 submitted</div>
+              <span id="frozenBanner" class="frozen-banner" hidden>Paused · live updates queued</span>
+            </div>
+
             <div class="chart-display-anchor">
               <button id="filterBtn" class="filter-btn" type="button">
                 <span>Display:</span>
