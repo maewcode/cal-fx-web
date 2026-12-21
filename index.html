@@ -525,7 +525,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px 10px;
     }
     .model-picker-title {
       font-size: 18px;
@@ -541,16 +542,24 @@
       color: var(--ink-muted);
       line-height: 1.45;
     }
+    .model-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 5px;
+    }
     .model-badge {
       flex-shrink: 0;
       padding: 3px 10px;
       border-radius: 999px;
       font-size: 11px;
       letter-spacing: 0.3px;
+      white-space: nowrap;
     }
     .badge-prog { background: var(--terracotta-soft); color: var(--terracotta); }
     .badge-calc { background: var(--cobalt-soft); color: var(--cobalt); }
     .badge-math { background: var(--lcd-bg); color: var(--lcd-ink); border: 1px solid var(--lcd-border); }
+    .badge-meta { background: var(--surface-muted); color: var(--ink-muted); border: 1px solid var(--border); }
 
     /* Half/Half Light & Dark Split Slider Phone Stage */
     .single-phone-stage {
@@ -581,7 +590,7 @@
       cursor: ew-resize;
       touch-action: none;
       background: #111316;
-      --split: 50%;
+      --split: 80%;
     }
     .phone-compare-viewport:focus-visible {
       outline: 2px solid var(--terracotta);
@@ -604,13 +613,13 @@
       pointer-events: none;
       user-select: none;
       -webkit-user-drag: none;
-      clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);
+      clip-path: inset(0 calc(100% - var(--split, 80%)) 0 0);
     }
     .compare-divider {
       position: absolute;
       top: 0;
       bottom: 0;
-      left: var(--split, 50%);
+      left: var(--split, 80%);
       width: 2px;
       margin-left: -1px;
       background: #FFFFFF;
@@ -1366,7 +1375,11 @@
             <button type="button" class="model-picker-btn active" role="tab" aria-selected="true" data-model="50fh">
               <span class="model-picker-top">
                 <span class="model-picker-title">fx-50FH II</span>
-                <span class="model-badge badge-prog">Programmable</span>
+                <span class="model-badges">
+                  <span class="model-badge badge-prog">Programmable</span>
+                  <span class="model-badge badge-meta">23 Formulas</span>
+                  <span class="model-badge badge-math">HKDSE</span>
+                </span>
               </span>
               <p class="model-picker-desc">
                 HKDSE-ready programmable calculator with multi-slot programs, inline editing,
@@ -1377,7 +1390,11 @@
             <button type="button" class="model-picker-btn" role="tab" aria-selected="false" data-model="3650p">
               <span class="model-picker-top">
                 <span class="model-picker-title">fx-3650P II</span>
-                <span class="model-badge badge-calc">Calculus</span>
+                <span class="model-badges">
+                  <span class="model-badge badge-prog">Programmable</span>
+                  <span class="model-badge badge-calc">∫ / d/dx</span>
+                  <span class="model-badge badge-math">HKDSE</span>
+                </span>
               </span>
               <p class="model-picker-desc">
                 Programmable scientific model with built-in numerical calculus (<code>∫</code>, <code>d/dx</code>),
@@ -1388,7 +1405,11 @@
             <button type="button" class="model-picker-btn" role="tab" aria-selected="false" data-model="991ex">
               <span class="model-picker-top">
                 <span class="model-picker-title">fx-991EX</span>
-                <span class="model-badge badge-math">2D Textbook</span>
+                <span class="model-badges">
+                  <span class="model-badge badge-math">2D Textbook</span>
+                  <span class="model-badge badge-calc">Matrix / Vec</span>
+                  <span class="model-badge badge-meta">Spreadsheet</span>
+                </span>
               </span>
               <p class="model-picker-desc">
                 Natural textbook display for fractions, roots, matrices, vectors, equations,
@@ -1399,7 +1420,11 @@
             <button type="button" class="model-picker-btn" role="tab" aria-selected="false" data-model="991cw">
               <span class="model-picker-top">
                 <span class="model-picker-title">fx-991CW 2ed</span>
-                <span class="model-badge badge-math">2D Textbook</span>
+                <span class="model-badges">
+                  <span class="model-badge badge-math">2D Textbook</span>
+                  <span class="model-badge badge-prog">f(x) / g(x)</span>
+                  <span class="model-badge badge-meta">Math Box</span>
+                </span>
               </span>
               <p class="model-picker-desc">
                 Modern ClassWiz layout featuring 2D math entry, exact surd and fraction output,
@@ -1418,7 +1443,7 @@
                 aria-label="Drag slider left or right to compare Light and Dark calculator themes"
                 aria-valuemin="0"
                 aria-valuemax="100"
-                aria-valuenow="50"
+                aria-valuenow="80"
               >
                 <img
                   id="modelImgDark"
@@ -1868,7 +1893,7 @@
       });
 
       let currentModel = "50fh";
-      let currentSplit = 50;
+      let currentSplit = 80;
       let isDragging = false;
       let snapTimer = null;
 
@@ -1983,7 +2008,7 @@
         }
       });
 
-      setSplit(50, false);
+      setSplit(80, false);
     })();
   </script>
 </body>
