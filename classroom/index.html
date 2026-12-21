@@ -407,16 +407,11 @@
     }
     .ranked-header {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-    }
-    .ranked-title-group {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      flex-wrap: wrap;
+      min-height: 22px;
     }
     .ranked-hint {
       font-size: 12.5px;
@@ -426,13 +421,7 @@
       font-size: 12.5px;
       color: var(--terracotta);
       text-align: right;
-    }
-    .ranked-controls-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      position: relative;
+      margin-left: auto;
     }
     .filter-btn {
       display: inline-flex;
@@ -442,7 +431,9 @@
       padding: 0 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       color: var(--ink-muted);
       font-size: 12px;
       cursor: pointer;
@@ -452,7 +443,8 @@
     .filter-popover {
       position: absolute;
       top: 36px;
-      left: 0;
+      right: 0;
+      left: auto;
       z-index: 30;
       background: var(--surface);
       border: 1px solid var(--border-strong);
@@ -514,6 +506,20 @@
       min-width: 0;
     }
 
+    .chart-stage-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+    }
+    .chart-display-anchor {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+    }
     .chart-stage {
       position: relative;
       flex: 1;
@@ -521,7 +527,7 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding: 14px 12px 0;
+      padding: 38px 12px 0;
       overflow-x: auto;
       overflow-y: hidden;
     }
@@ -682,17 +688,11 @@
       pointer-events: none;
       overflow: visible;
     }
-    .student-dot.angle-mismatch {
-      border-color: var(--crimson);
-    }
     .student-dot.selected {
       background: var(--mode-accent, var(--terracotta));
       color: #FFFFFF;
       border-color: #FFFFFF;
       box-shadow: 0 0 0 2px var(--mode-accent, var(--terracotta));
-    }
-    .student-dot.selected.angle-mismatch {
-      box-shadow: 0 0 0 2px var(--crimson);
     }
     .student-dot.pending {
       background: #FFFFFF;
@@ -1237,6 +1237,7 @@
         <button id="toggleAliasesBtn" class="btn btn-tool" type="button" data-tooltip="Enable Aliases" aria-label="Enable Aliases"></button>
         <button id="shuffleAliasesBtn" class="btn btn-tool" type="button" data-tooltip="Shuffle Aliases" aria-label="Shuffle Aliases" hidden></button>
         <button id="toggleDemoBtn" class="btn btn-tool" type="button" data-tooltip="Demo Class" aria-label="Demo Class"></button>
+        <button id="simulateMoveBtn" class="btn btn-tool" type="button" data-tooltip="Simulate Live Movement" aria-label="Simulate Live Movement" hidden></button>
         <button id="newQuestionBtn" class="btn btn-tool primary" type="button" data-tooltip="New Question" aria-label="New Question"></button>
         <button id="settingsBtn" class="btn btn-tool tooltip-end" type="button" data-tooltip="Classroom Settings" aria-label="Classroom Settings"></button>
       </div>
@@ -1264,64 +1265,59 @@
       <!-- Right Card: Ranked Ans Distribution -->
       <article class="card ranked-card">
         <div class="ranked-header">
-          <div class="ranked-title-group">
-            <span class="section-eyebrow">Ranked Ans (Low → High)</span>
-            <span class="ranked-hint">Tap to compare (2–4)</span>
-          </div>
+          <span id="frozenBanner" class="frozen-banner" hidden>Paused · live updates queued</span>
           <div id="rankedStats" class="ranked-stats">0/0 submitted</div>
         </div>
 
-        <div class="ranked-controls-row">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button id="filterBtn" class="filter-btn" type="button">
-              <span>Display:</span>
-              <strong id="filterSummary" style="font-weight:400;color:var(--ink);">4 s.f. · 8</strong>
-            </button>
-            <button id="simulateMoveBtn" class="filter-btn" type="button" title="Preview live dot movement animation" hidden>Simulate Move</button>
-          </div>
-          <span id="frozenBanner" class="frozen-banner" hidden>Paused · live updates queued</span>
-
-          <div id="filterPopover" class="filter-popover">
-            <div>
-              <div class="popover-label">Grouping Tolerance</div>
-              <div class="seg-group" id="toleranceGroup">
-                <button class="seg-btn" data-tol="exact" type="button">Exact</button>
-                <button class="seg-btn" data-tol="3sf" type="button">3 s.f.</button>
-                <button class="seg-btn active" data-tol="4sf" type="button">4 s.f.</button>
-                <button class="seg-btn" data-tol="2dp" type="button">2 d.p.</button>
-              </div>
-            </div>
-            <div>
-              <div class="popover-label">Dots per cluster</div>
-              <div class="seg-group" id="clusterLimitGroup">
-                <button class="seg-btn" data-limit="0" type="button">Count</button>
-                <button class="seg-btn" data-limit="4" type="button">4</button>
-                <button class="seg-btn active" data-limit="8" type="button">8</button>
-                <button class="seg-btn" data-limit="999" type="button">All</button>
-              </div>
-            </div>
-            <label class="check-row">
-              <span>Show density curve</span>
-              <input id="curveToggle" type="checkbox" checked />
-            </label>
-            <label class="check-row">
-              <span>Show keystroke arc</span>
-              <input id="arcToggle" type="checkbox" checked />
-            </label>
-            <label class="check-row">
-              <span>Highlight RAD/GRA mismatch</span>
-              <input id="angleHighlightToggle" type="checkbox" checked />
-            </label>
-          </div>
-        </div>
-
         <div class="chart-and-other">
-          <div id="chartStage" class="chart-stage">
-            <svg id="densitySvg" class="density-svg" preserveAspectRatio="none">
-              <path id="densityAreaPath" fill="#F5ECE6"></path>
-              <path id="densityLinePath" fill="none" stroke="rgba(166, 98, 56, 0.72)" stroke-width="2" stroke-linecap="round"></path>
-            </svg>
-            <div id="bucketsRow" class="buckets-row"></div>
+          <div class="chart-stage-wrap">
+            <div class="chart-display-anchor">
+              <button id="filterBtn" class="filter-btn" type="button">
+                <span>Display:</span>
+                <strong id="filterSummary" style="font-weight:400;color:var(--ink);">4 s.f. · 8</strong>
+              </button>
+
+              <div id="filterPopover" class="filter-popover">
+                <div>
+                  <div class="popover-label">Grouping Tolerance</div>
+                  <div class="seg-group" id="toleranceGroup">
+                    <button class="seg-btn" data-tol="exact" type="button">Exact</button>
+                    <button class="seg-btn" data-tol="3sf" type="button">3 s.f.</button>
+                    <button class="seg-btn active" data-tol="4sf" type="button">4 s.f.</button>
+                    <button class="seg-btn" data-tol="2dp" type="button">2 d.p.</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="popover-label">Dots per cluster</div>
+                  <div class="seg-group" id="clusterLimitGroup">
+                    <button class="seg-btn" data-limit="0" type="button">Count</button>
+                    <button class="seg-btn" data-limit="4" type="button">4</button>
+                    <button class="seg-btn active" data-limit="8" type="button">8</button>
+                    <button class="seg-btn" data-limit="999" type="button">All</button>
+                  </div>
+                </div>
+                <label class="check-row">
+                  <span>Show density curve</span>
+                  <input id="curveToggle" type="checkbox" checked />
+                </label>
+                <label class="check-row">
+                  <span>Show keystroke arc</span>
+                  <input id="arcToggle" type="checkbox" checked />
+                </label>
+                <label class="check-row">
+                  <span>Highlight RAD/GRA mismatch</span>
+                  <input id="angleHighlightToggle" type="checkbox" checked />
+                </label>
+              </div>
+            </div>
+
+            <div id="chartStage" class="chart-stage">
+              <svg id="densitySvg" class="density-svg" preserveAspectRatio="none">
+                <path id="densityAreaPath" fill="#F5ECE6"></path>
+                <path id="densityLinePath" fill="none" stroke="rgba(166, 98, 56, 0.72)" stroke-width="2" stroke-linecap="round"></path>
+              </svg>
+              <div id="bucketsRow" class="buckets-row"></div>
+            </div>
           </div>
         </div>
 
@@ -1833,6 +1829,8 @@
         aliases: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18"/><path d="M5 11l1.5-5.2A2 2 0 0 1 8.4 4.5h7.2a2 2 0 0 1 1.9 1.3L19 11"/><circle cx="8" cy="16.5" r="2.7"/><circle cx="16" cy="16.5" r="2.7"/><path d="M10.7 16.5h2.6"/></svg>`,
         shuffle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>`,
         demo: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6.2L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9.2V3"/><path d="M7.5 15h9"/></svg>`,
+        play: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="7 5 19 12 7 19 7 5"/></svg>`,
+        pause: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg>`,
         newQuestion: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`,
         settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
       };
@@ -1865,6 +1863,8 @@
         connections: new Map(),    // peerId -> { conn, studentId }
         demoStudents: [],
         demoSimStep: 0,
+        demoSimRunning: false,
+        demoSimTimer: null,
         openClusterKey: null,
         peer: null,
         connectionStatus: "connecting", // "connecting" | "live" | "error" | "offline"
@@ -2334,7 +2334,7 @@
         return `Group ${idx + 1}`;
       }
 
-      function buildArcSVG(keystrokes, maxKeys, isSelected, isMismatch, modeAccent) {
+      function buildArcSVG(keystrokes, maxKeys, isSelected, modeAccent) {
         if (!state.showKeystrokeArc || !keystrokes || keystrokes <= 0) return "";
         const denom = Math.max(24, maxKeys || 24);
         const frac = Math.min(0.94, Math.max(0.16, keystrokes / denom));
@@ -2342,7 +2342,7 @@
         const c = 2 * Math.PI * r;
         const dash = (c * frac).toFixed(2);
         const trackColor = isSelected ? "rgba(28,27,28,0.16)" : "rgba(74,85,104,0.16)";
-        const arcColor = isMismatch ? "#C0392B" : (modeAccent || "#64748B");
+        const arcColor = modeAccent || "#64748B";
         return `<svg class="dot-arc" viewBox="0 0 42 42" aria-hidden="true">
           <circle cx="21" cy="21" r="${r}" fill="none" stroke="${trackColor}" stroke-width="2" />
           <circle cx="21" cy="21" r="${r}" fill="none" stroke="${arcColor}" stroke-width="2.2" stroke-linecap="round"
@@ -2603,6 +2603,12 @@
           state.demoMode ? "Exit Demo Class" : "Demo Class"
         );
         el.simulateMoveBtn.hidden = !state.demoMode;
+        el.simulateMoveBtn.classList.toggle("active", state.demoSimRunning);
+        setToolButton(
+          el.simulateMoveBtn,
+          state.demoSimRunning ? ICONS.pause : ICONS.play,
+          state.demoSimRunning ? "Stop Auto-Simulation" : "Simulate Live Movement"
+        );
 
         setToolButton(el.newQuestionBtn, ICONS.newQuestion, "New Question");
         setToolButton(el.settingsBtn, ICONS.settings, "Classroom Settings");
@@ -2757,7 +2763,7 @@
                 const stepsCount = Array.isArray(s.steps) ? s.steps.length : 0;
                 const ansText = (state.hideValues && !isPeeked) ? groupLabelForIndex(bucketIdx) : s.ansFormatted;
                 dot.title = `${idInfo.name || idInfo.initials} · ${s.mode || "COMP"} · ${ansText} · ${s.keystrokes || 0} keystrokes · ${stepsCount} steps (${s.angleUnit || "DEG"})`;
-                dot.innerHTML = `${buildArcSVG(s.keystrokes, maxClassKeys, isSelected, isMismatch, mt.accent)}<span>${escapeHtml(idInfo.initials)}</span>`;
+                dot.innerHTML = `${buildArcSVG(s.keystrokes, maxClassKeys, isSelected, mt.accent)}<span>${escapeHtml(idInfo.initials)}</span>`;
                 dot.addEventListener("click", () => toggleStudentSelection(s.id));
                 stack.appendChild(dot);
               }
@@ -2967,18 +2973,15 @@
         curveAnimId = requestAnimationFrame(tick);
       }
 
-      function computeSmartTag(student, submitted, domAngle) {
-        if (state.highlightAngleMismatch && student.angleUnit && student.angleUnit !== domAngle) {
-          return { text: `${student.angleUnit} mode`, warn: true };
-        }
+      function computeSmartTag(student) {
         const steps = Array.isArray(student.steps) ? student.steps : [];
         if (steps.some((st) => String(st.expr || "").includes("Ans"))) {
-          return { text: steps.length >= 2 ? `Uses Ans · ${steps.length} steps` : "Uses Ans", warn: false };
+          return { text: steps.length >= 2 ? `Uses Ans · ${steps.length} steps` : "Uses Ans" };
         }
         if (steps.length > 0) {
-          return { text: `${steps.length}-step`, warn: false };
+          return { text: `${steps.length}-step` };
         }
-        return { text: "Synced", warn: false };
+        return { text: "Synced" };
       }
 
       function renderWorkflows() {
@@ -3001,7 +3004,7 @@
         for (const s of selected) {
           const idInfo = displayIdentity(s);
           const isMismatch = state.highlightAngleMismatch && s.angleUnit && s.angleUnit !== domAngle;
-          const tag = computeSmartTag(s, submitted, domAngle);
+          const tag = computeSmartTag(s);
           const steps = (s.steps && s.steps.length > 0)
             ? s.steps
             : (s.submitted ? [{ expr: s.ansFormatted, result: s.ansFormatted }] : []);
@@ -3023,16 +3026,21 @@
             `).join("");
 
           const mt = modeThemeFor(s.mode);
+          const displayName = idInfo.name || idInfo.initials;
           const keyLabel = s.keystrokes > 0 ? `${s.keystrokes} keystrokes` : "Synced";
-          const nameLine = idInfo.name ? `<span class="wf-student-name" style="color:${mt.accent}">${escapeHtml(idInfo.name)}</span><span> ·</span>` : "";
+          const angleLabel = s.angleUnit || "DEG";
+          const angleHtml = `<span class="wf-tag${isMismatch ? " warn" : ""}">${escapeHtml(angleLabel)}</span>`;
+          const methodHtml = (s.keystrokes > 0 || tag.text !== "Synced")
+            ? `<span>·</span><span class="wf-tag">${escapeHtml(tag.text)}</span>`
+            : "";
 
           card.innerHTML = `
             <div class="wf-head">
               <div class="wf-id">
-                <span class="student-dot selected${isMismatch ? " angle-mismatch" : ""}" style="${modeStyleAttr(s.mode)}cursor:default;box-shadow:none;">${buildArcSVG(s.keystrokes, maxClassKeys, true, isMismatch, mt.accent)}<span>${escapeHtml(idInfo.initials)}</span></span>
+                <span class="student-dot selected${isMismatch ? " angle-mismatch" : ""}" style="${modeStyleAttr(s.mode)}cursor:default;box-shadow:none;">${buildArcSVG(s.keystrokes, maxClassKeys, true, mt.accent)}<span>${escapeHtml(idInfo.initials)}</span></span>
                 <div class="wf-meta">
-                  <div class="wf-primary">${escapeHtml(keyLabel)}</div>
-                  <div class="wf-secondary">${nameLine}<span class="wf-tag${tag.warn ? " warn" : ""}">${escapeHtml(tag.text)}</span></div>
+                  <div class="wf-primary wf-student-name" style="color:${mt.accent}">${escapeHtml(displayName)}</div>
+                  <div class="wf-secondary"><span>${escapeHtml(keyLabel)}</span><span>·</span>${angleHtml}${methodHtml}</div>
                 </div>
               </div>
               <button type="button" class="wf-close" title="Remove from comparison" aria-label="Remove">×</button>
@@ -3361,64 +3369,125 @@
         showToast("Shuffled mathematician aliases");
       });
 
-      el.simulateMoveBtn.addEventListener("click", () => {
-        if (!state.demoMode) return;
-        const step = state.demoSimStep % 4;
+      function moveDemoStudent(id, numericAns, ansFormatted, angleUnit, keystrokes, steps, extra = {}) {
+        const s = state.demoStudents.find((st) => st.id === id);
+        if (!s) return;
+        s.submitted = numericAns !== null;
+        s.numericAns = numericAns;
+        s.ansFormatted = ansFormatted;
+        if (angleUnit) s.angleUnit = angleUnit;
+        if (typeof keystrokes === "number") s.keystrokes = keystrokes;
+        if (Array.isArray(steps)) s.steps = steps;
+        if (extra.mode) s.mode = extra.mode;
+        s.updatedAt = Date.now();
+      }
+
+      const SIM_STEPS_CORRECT = [
+        { expr: "24² × sin(70)", result: "541.26" },
+        { expr: "Ans ÷ 9.81", result: "55.1715" },
+      ];
+      const SIM_STEPS_RAD = [
+        { expr: "24² × sin(70)", result: "445.79" },
+        { expr: "Ans ÷ 9.81", result: "45.4421" },
+      ];
+      const SIM_STEPS_ALT1 = [{ expr: "24² × sin(60) ÷ 10.35", result: "48.20" }];
+      const SIM_STEPS_ALT2 = [{ expr: "576 × 0.896 ÷ 10", result: "51.60" }];
+      const SIM_STEPS_ALT3 = [{ expr: "24² × sin(70) ÷ 8.73", result: "62.40" }];
+      const SIM_STEPS_ALT4 = [{ expr: "24² ÷ 8.36", result: "68.90" }];
+
+      function runDemoSimTick() {
+        if (!state.demoMode) {
+          stopDemoSimulation(false);
+          return;
+        }
+        const phase = state.demoSimStep % 8;
         state.demoSimStep += 1;
-        let msg = "";
-        if (step === 0) {
-          const sa = state.demoStudents.find((s) => s.id === "s-sa");
-          if (sa) {
-            sa.angleUnit = "DEG";
-            sa.numericAns = 55.1715;
-            sa.ansFormatted = "55.1715";
-            sa.keystrokes = 14;
-            sa.steps = [
-              { expr: "24² × sin(70)", result: "541.26" },
-              { expr: "Ans ÷ 9.81", result: "55.1715" },
-            ];
-            msg = `${displayIdentity(sa).initials} switched RAD → DEG (45.44 → 55.17)`;
-          }
-        } else if (step === 1) {
-          const ez = state.demoStudents.find((s) => s.id === "s-ez");
-          if (ez) {
-            ez.submitted = true;
-            ez.numericAns = 55.1715;
-            ez.ansFormatted = "55.1715";
-            ez.keystrokes = 16;
-            ez.steps = [
-              { expr: "24² × sin(70)", result: "541.26" },
-              { expr: "Ans ÷ 9.81", result: "55.1715" },
-            ];
-            msg = `${displayIdentity(ez).initials} submitted 55.1715`;
-          }
-        } else if (step === 2) {
-          const th = state.demoStudents.find((s) => s.id === "s-th");
-          if (th) {
-            th.numericAns = 55.1715;
-            th.ansFormatted = "55.1715";
-            th.keystrokes = 22;
-            th.steps = [
-              { expr: "24² × sin(70)", result: "541.26" },
-              { expr: "Ans ÷ 9.81", result: "55.1715" },
-            ];
-            msg = `${displayIdentity(th).initials} recalculated (48.20 → 55.17)`;
-          }
+
+        if (phase === 0) {
+          moveDemoStudent("s-sa", 55.1715, "55.1715", "DEG", 14, SIM_STEPS_CORRECT);
+          moveDemoStudent("s-ew", 55.1715, "55.1715", "DEG", 16, SIM_STEPS_CORRECT);
+          moveDemoStudent("s-ez", 55.1715, "55.1715", "DEG", 17, SIM_STEPS_CORRECT, { mode: "COMP" });
+          moveDemoStudent("s-al", 62.40, "62.40", "DEG", 16, SIM_STEPS_ALT3, { mode: "EQN" });
+        } else if (phase === 1) {
+          moveDemoStudent("s-lc", 48.20, "48.20", "DEG", 19, SIM_STEPS_ALT1, { mode: "CMPLX" });
+          moveDemoStudent("s-kt", 55.1715, "55.1715", "DEG", 15, SIM_STEPS_CORRECT, { mode: "PRGM" });
+          moveDemoStudent("s-mr", 51.60, "51.60", "DEG", 18, SIM_STEPS_ALT2, { mode: "SD" });
+          moveDemoStudent("s-bm", 62.40, "62.40", "DEG", 17, SIM_STEPS_ALT3);
+        } else if (phase === 2) {
+          moveDemoStudent("s-th", 55.1715, "55.1715", "DEG", 15, SIM_STEPS_CORRECT, { mode: "CMPLX" });
+          moveDemoStudent("s-vs", 55.1715, "55.1715", "DEG", 18, SIM_STEPS_CORRECT, { mode: "CMPLX" });
+          moveDemoStudent("s-jl", 51.60, "51.60", "DEG", 19, SIM_STEPS_ALT2);
+          moveDemoStudent("s-wy", 48.20, "48.20", "DEG", 21, SIM_STEPS_ALT1);
+          moveDemoStudent("s-gh", 68.90, "68.90", "DEG", 16, SIM_STEPS_ALT4);
+        } else if (phase === 3) {
+          moveDemoStudent("s-rw", 55.1715, "55.1715", "DEG", 16, SIM_STEPS_CORRECT);
+          moveDemoStudent("s-an", 55.1715, "55.1715", "DEG", 14, SIM_STEPS_CORRECT);
+          moveDemoStudent("s-ch", 62.40, "62.40", "DEG", 17, SIM_STEPS_ALT3, { mode: "PRGM" });
+          moveDemoStudent("s-nk", 48.20, "48.20", "DEG", 20, SIM_STEPS_ALT1);
+        } else if (phase === 4) {
+          moveDemoStudent("s-lc", 55.1715, "55.1715", "DEG", 15, SIM_STEPS_CORRECT, { mode: "COMP" });
+          moveDemoStudent("s-mr", 55.1715, "55.1715", "DEG", 16, SIM_STEPS_CORRECT, { mode: "SD" });
+          moveDemoStudent("s-ap", 51.60, "51.60", "DEG", 18, SIM_STEPS_ALT2);
+          moveDemoStudent("s-rj", 45.4421, "45.4421", "RAD", 20, SIM_STEPS_RAD);
+          moveDemoStudent("s-bm", 68.90, "68.90", "DEG", 15, SIM_STEPS_ALT4);
+        } else if (phase === 5) {
+          moveDemoStudent("s-dp", 62.40, "62.40", "DEG", 14, SIM_STEPS_ALT3, { mode: "PRGM" });
+          moveDemoStudent("s-kp", 62.40, "62.40", "DEG", 17, SIM_STEPS_ALT3, { mode: "PRGM" });
+          moveDemoStudent("s-ol", 48.20, "48.20", "DEG", 19, SIM_STEPS_ALT1, { mode: "PRGM" });
+          moveDemoStudent("s-zy", 45.4421, "45.4421", "RAD", 21, SIM_STEPS_RAD);
+          moveDemoStudent("s-ez", null, "", "DEG", 0, [], { mode: "COMP" });
+        } else if (phase === 6) {
+          moveDemoStudent("s-hk", 45.4421, "45.4421", "RAD", 22, SIM_STEPS_RAD);
+          moveDemoStudent("s-tm", 48.20, "48.20", "DEG", 19, SIM_STEPS_ALT1);
+          moveDemoStudent("s-gh", 51.60, "51.60", "DEG", 18, SIM_STEPS_ALT2);
+          moveDemoStudent("s-al", 55.1715, "55.1715", "DEG", 15, SIM_STEPS_CORRECT, { mode: "EQN" });
+          moveDemoStudent("s-mr", null, "", "DEG", 0, [], { mode: "SD" });
         } else {
           state.demoStudents = buildDemoStudents();
-          msg = "Reset demo class positions";
         }
+
         if (state.frozen) {
           state.frozenQueuedCount += 1;
           renderToolbar();
-          showToast(`Queued while frozen: ${msg}`);
         } else {
           render();
-          showToast(msg);
+        }
+      }
+
+      function startDemoSimulation() {
+        if (!state.demoMode) return;
+        stopDemoSimulation(false);
+        state.demoSimRunning = true;
+        renderToolbar();
+        runDemoSimTick();
+        state.demoSimTimer = window.setInterval(runDemoSimTick, 1500);
+        showToast("Auto-simulation started");
+      }
+
+      function stopDemoSimulation(showMsg = false) {
+        if (state.demoSimTimer !== null) {
+          window.clearInterval(state.demoSimTimer);
+          state.demoSimTimer = null;
+        }
+        const wasRunning = state.demoSimRunning;
+        state.demoSimRunning = false;
+        if (wasRunning) {
+          renderToolbar();
+          if (showMsg) showToast("Auto-simulation stopped");
+        }
+      }
+
+      el.simulateMoveBtn.addEventListener("click", () => {
+        if (!state.demoMode) return;
+        if (state.demoSimRunning) {
+          stopDemoSimulation(true);
+        } else {
+          startDemoSimulation();
         }
       });
 
       el.toggleDemoBtn.addEventListener("click", () => {
+        stopDemoSimulation(false);
         state.demoMode = !state.demoMode;
         state.frozen = false;
         state.frozenSnapshot = null;
@@ -3438,6 +3507,7 @@
       });
 
       el.newQuestionBtn.addEventListener("click", () => {
+        stopDemoSimulation(false);
         state.round += 1;
         state.selectedIds = [];
         state.peekedBucketKeys.clear();
