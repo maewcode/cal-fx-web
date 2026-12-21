@@ -1708,8 +1708,8 @@
       return new Promise((resolve, reject) => {
         if (window.Peer) return resolve();
         const urls = [
-          "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
-          "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"
+          "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js",
+          "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"
         ];
         let idx = 0;
         function tryNext() {
@@ -1723,6 +1723,69 @@
         }
         tryNext();
       });
+    }
+
+    const DEFAULT_STUN_SERVERS = [
+      { urls: "stun:stun.cloudflare.com:3478" },
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" },
+      { urls: "stun:stun.relay.metered.ca:80" }
+    ];
+
+    function entryHasTurn(entry) {
+      if (!entry || !entry.urls) return false;
+      const list = Array.isArray(entry.urls) ? entry.urls : [entry.urls];
+      return list.some((u) => typeof u === "string" && /^turns?:/i.test(u.trim()));
+    }
+
+    function mergeIceServers(primary, fallback) {
+      const merged = [];
+      const seen = new Set();
+      for (const item of [...(primary || []), ...(fallback || [])]) {
+        if (!item || !item.urls) continue;
+        const key = JSON.stringify(item.urls) + "|" + (item.username || "");
+        if (seen.has(key)) continue;
+        seen.add(key);
+        merged.push(item);
+      }
+      return merged;
+    }
+
+    async function fetchJsonWithTimeout(url, timeoutMs) {
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? window.setTimeout(() => ctrl.abort(), timeoutMs) : null;
+      try {
+        const res = await fetch(url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (_) {
+        return null;
+      } finally {
+        if (timer !== null) window.clearTimeout(timer);
+      }
+    }
+
+    async function loadIceServers(configUrl = "./ice-config.json") {
+      let configured = [];
+      let dynamic = [];
+      const cfg = await fetchJsonWithTimeout(configUrl, 3000);
+      if (cfg && typeof cfg === "object") {
+        if (Array.isArray(cfg.iceServers)) {
+          configured = cfg.iceServers;
+        }
+        if (typeof cfg.credentialUrl === "string" && cfg.credentialUrl.trim().length > 0) {
+          const creds = await fetchJsonWithTimeout(cfg.credentialUrl.trim(), 3000);
+          if (Array.isArray(creds)) {
+            dynamic = creds;
+          } else if (creds && Array.isArray(creds.iceServers)) {
+            dynamic = creds.iceServers;
+          }
+        }
+      }
+      const turnFirst = [...dynamic, ...configured].filter(entryHasTurn);
+      const stunRest = [...dynamic, ...configured].filter((e) => !entryHasTurn(e));
+      const iceServers = mergeIceServers([...turnFirst, ...stunRest], DEFAULT_STUN_SERVERS);
+      return { iceServers, hasTurn: turnFirst.length > 0 };
     }
   </script>
 
@@ -3242,8 +3305,16 @@
         }
 
         const activeRoomAtStart = state.roomCode;
+        const iceResult = await loadIceServers("./ice-config.json");
+        if (state.roomCode !== activeRoomAtStart) return;
         const peerId = `calfx-room-${stripRoomCode(activeRoomAtStart)}`;
-        const peer = new window.Peer(peerId, { debug: 0 });
+        const peer = new window.Peer(peerId, {
+          debug: 0,
+          config: {
+            iceServers: iceResult.iceServers,
+            iceCandidatePoolSize: 4
+          }
+        });
         state.peer = peer;
 
         peer.on("open", () => {
@@ -3253,13 +3324,12 @@
             peerRetryTimer = null;
           }
           state.connectionStatus = "live";
-          state.statusMessage = `Live · ${state.roomCode}`;
+          state.statusMessage = iceResult.hasTurn ? `Live · ${state.roomCode}` : `Live · ${state.roomCode}`;
           renderToolbar();
         });
 
         peer.on("connection", (conn) => {
-          conn.on("data", (data) => handleStudentMessage(conn, data));
-          conn.on("close", () => {
+          const cleanupConnection = () => {
             const meta = state.connections.get(conn.peer);
             state.connections.delete(conn.peer);
             if (meta && meta.studentId) {
@@ -3268,6 +3338,16 @@
               if (st && !st.submitted) {
                 state.liveStudents.delete(meta.studentId);
                 if (!state.demoMode) render();
+              }
+            }
+          };
+          conn.on("data", (data) => handleStudentMessage(conn, data));
+          conn.on("close", cleanupConnection);
+          conn.on("iceStateChanged", (iceState) => {
+            if (iceState === "failed" || iceState === "closed") {
+              cleanupConnection();
+              if (iceState === "failed") {
+                try { conn.close(); } catch (_) {}
               }
             }
           });
