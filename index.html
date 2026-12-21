@@ -514,27 +514,30 @@
       display: grid;
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
       gap: 28px;
-      align-items: center;
+      align-items: stretch;
     }
     .model-picker-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
+      height: 100%;
       min-width: 0;
     }
     .model-picker-btn {
+      flex: 1 1 0;
       width: 100%;
       text-align: left;
       background: var(--bg);
       border: 1.5px solid var(--border);
       border-radius: 14px;
-      padding: 14px 16px;
+      padding: 16px 18px;
       cursor: pointer;
       font-family: inherit;
       color: var(--ink);
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      justify-content: center;
+      gap: 8px;
       transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.1s ease;
     }
     .model-picker-btn:hover {
@@ -573,6 +576,26 @@
       color: var(--ink-muted);
       line-height: 1.45;
     }
+    .model-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .model-tag {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .model-picker-btn.active .model-tag {
+      background: var(--terracotta-soft);
+      border-color: rgba(154, 74, 24, 0.22);
+      color: var(--terracotta);
+    }
     .model-badge {
       flex-shrink: 0;
       padding: 3px 10px;
@@ -586,17 +609,17 @@
 
     /* Half/Half Light & Dark Split Slider Phone Stage */
     .single-phone-stage {
-      padding: 24px 20px 20px;
+      padding: 18px 18px 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
+      gap: 12px;
       min-width: 0;
     }
     .phone-compare-bezel {
       width: 100%;
-      max-width: 286px;
+      max-width: 264px;
       padding: 7px;
       border-radius: 38px;
       background: #1A1D21;
@@ -1083,6 +1106,9 @@
       .models-interactive {
         grid-template-columns: 1fr;
       }
+      .model-picker-btn {
+        flex: initial;
+      }
       .teacher-features-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -1222,8 +1248,7 @@
           </p>
         </div>
         <div class="section-head-aside">
-          <a href="./classroom/" class="btn btn-primary">Open Teacher Dashboard</a>
-          <a href="./classroom/?demo=1" class="btn">Try 26-Student Demo</a>
+          <span class="section-meta-pill">WebRTC · Live Sync</span>
         </div>
       </div>
 
@@ -1406,6 +1431,11 @@
                 HKDSE-ready programmable calculator with multi-slot programs, inline editing,
                 byte usage tracking, and one-tap deep-link program sharing.
               </p>
+              <span class="model-tags" aria-hidden="true">
+                <span class="model-tag">PRGM Slots</span>
+                <span class="model-tag">23 Built-in FMLA</span>
+                <span class="model-tag">Deep-Link Share</span>
+              </span>
             </button>
 
             <button type="button" class="model-picker-btn" role="tab" aria-selected="false" data-model="3650p">
@@ -1417,6 +1447,11 @@
                 Programmable scientific model with built-in numerical calculus (<code>∫</code>, <code>d/dx</code>),
                 complex mode, statistics, and regression workflows.
               </p>
+              <span class="model-tags" aria-hidden="true">
+                <span class="model-tag">PRGM Slots</span>
+                <span class="model-tag">∫ &amp; d/dx Calculus</span>
+                <span class="model-tag">Complex &amp; Stat</span>
+              </span>
             </button>
 
             <button type="button" class="model-picker-btn" role="tab" aria-selected="false" data-model="991ex">
@@ -1428,6 +1463,11 @@
                 Natural textbook display for fractions, roots, matrices, vectors, equations,
                 inequalities, ratios, distributions, spreadsheet, and tabular statistics.
               </p>
+              <span class="model-tags" aria-hidden="true">
+                <span class="model-tag">2D Textbook</span>
+                <span class="model-tag">Matrix &amp; Vector</span>
+                <span class="model-tag">Spreadsheet</span>
+              </span>
             </button>
 
             <button type="button" class="model-picker-btn" role="tab" aria-selected="false" data-model="991cw">
@@ -1439,6 +1479,11 @@
                 Modern ClassWiz layout featuring 2D math entry, exact surd and fraction output,
                 user <code>f(x)</code>/<code>g(x)</code>, Math Box, and adaptive Light/Dark themes.
               </p>
+              <span class="model-tags" aria-hidden="true">
+                <span class="model-tag">2D ClassWiz</span>
+                <span class="model-tag">f(x) &amp; g(x)</span>
+                <span class="model-tag">Math Box</span>
+              </span>
             </button>
           </div>
 
