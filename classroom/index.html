@@ -159,23 +159,16 @@
       background: var(--crimson);
     }
 
-    .compact-code-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--lcd-bg);
-      border: 1px solid var(--lcd-border);
-      color: var(--lcd-ink);
-      font-size: 12px;
-      letter-spacing: 0.4px;
-      font-variant-numeric: tabular-nums;
-      cursor: pointer;
-      transition: background 0.14s ease;
+    .compact-code-box {
+      padding: 6px 14px;
+      gap: 14px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      position: relative;
+      flex-shrink: 0;
     }
-    .compact-code-chip:hover { background: #DCE4D7; }
-    .compact-code-chip[hidden] { display: none !important; }
+    .compact-code-box[hidden] { display: none !important; }
 
     .toolbar-actions {
       display: flex;
@@ -229,6 +222,76 @@
       justify-content: center;
     }
     .btn-icon[hidden] { display: none !important; }
+    .btn-tool {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 999px;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .btn-tool[hidden] { display: none !important; }
+    .btn-tool svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      pointer-events: none;
+    }
+    .icon-badge {
+      position: absolute;
+      top: -4px;
+      right: -5px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #92400E;
+      color: #FFFFFF;
+      font-size: 10px;
+      line-height: 17px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 0 0 2px var(--bg);
+      pointer-events: none;
+    }
+    .icon-badge[hidden] { display: none !important; }
+    [data-tooltip] {
+      position: relative;
+    }
+    [data-tooltip]::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-3px);
+      background: #1C1B1C;
+      color: #FFFFFF;
+      font-size: 11.5px;
+      line-height: 1.2;
+      padding: 5px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      z-index: 40;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+    }
+    [data-tooltip]:hover::after,
+    [data-tooltip]:focus-visible::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    [data-tooltip].tooltip-end::after {
+      left: auto;
+      right: 0;
+      transform: translateY(-3px);
+    }
+    [data-tooltip].tooltip-end:hover::after,
+    [data-tooltip].tooltip-end:focus-visible::after {
+      transform: translateY(0);
+    }
     .frozen-banner {
       display: inline-flex;
       align-items: center;
@@ -462,12 +525,29 @@
       overflow-x: auto;
       overflow-y: hidden;
     }
+    .chart-stage::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 30px;
+      z-index: 0;
+      pointer-events: none;
+      border-radius: 10px 10px 0 0;
+      background-image:
+        linear-gradient(to right, rgba(28, 27, 28, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(28, 27, 28, 0.065) 1px, transparent 1px);
+      background-size: 24px 24px;
+      background-position: left bottom;
+    }
     .density-svg {
       position: absolute;
       left: 0;
       right: 0;
       top: 0;
       bottom: 30px;
+      z-index: 1;
       width: 100%;
       height: calc(100% - 30px);
       pointer-events: none;
@@ -1145,19 +1225,22 @@
           <span class="status-dot"></span>
           <span id="statusText">Starting room…</span>
         </span>
-        <button id="compactCodeChip" class="compact-code-chip" type="button" title="Click to copy room code" hidden>Code: 4B-928</button>
+        <div id="compactCodeChip" class="code-row compact-code-box" role="button" tabindex="0" data-tooltip="Click to copy room code" aria-label="Copy room code" hidden>
+          <span class="code-label">Code</span>
+          <span id="compactRoomCodeText" class="code-value">4B-928</span>
+        </div>
       </div>
 
       <div class="toolbar-actions">
-        <button id="toggleQrBtn" class="btn" type="button">Hide QR</button>
-        <button id="toggleRoomLockBtn" class="btn" type="button" title="Block new students from joining (existing students can still reconnect)">Lock Room</button>
-        <button id="toggleHideValuesBtn" class="btn" type="button" title="Hide numeric values to prevent copying">Hide Values</button>
-        <button id="toggleFreezeBtn" class="btn" type="button" title="Freeze current submissions on screen">Freeze</button>
-        <button id="toggleAliasesBtn" class="btn" type="button" title="Replace student names with famous mathematician/scientist aliases">Aliases</button>
-        <button id="shuffleAliasesBtn" class="btn btn-icon" type="button" title="Shuffle aliases" aria-label="Shuffle aliases" hidden>↻</button>
-        <button id="toggleDemoBtn" class="btn" type="button">Demo</button>
-        <button id="newQuestionBtn" class="btn primary" type="button">New Question</button>
-        <button id="settingsBtn" class="btn btn-icon" type="button" title="Classroom Settings" aria-label="Settings">⚙</button>
+        <button id="toggleQrBtn" class="btn btn-tool" type="button" data-tooltip="Hide QR Code" aria-label="Hide QR Code"></button>
+        <button id="toggleRoomLockBtn" class="btn btn-tool" type="button" data-tooltip="Lock Room" aria-label="Lock Room"></button>
+        <button id="toggleHideValuesBtn" class="btn btn-tool" type="button" data-tooltip="Hide Values" aria-label="Hide Values"></button>
+        <button id="toggleFreezeBtn" class="btn btn-tool" type="button" data-tooltip="Freeze Submissions" aria-label="Freeze Submissions"></button>
+        <button id="toggleAliasesBtn" class="btn btn-tool" type="button" data-tooltip="Enable Aliases" aria-label="Enable Aliases"></button>
+        <button id="shuffleAliasesBtn" class="btn btn-tool" type="button" data-tooltip="Shuffle Aliases" aria-label="Shuffle Aliases" hidden></button>
+        <button id="toggleDemoBtn" class="btn btn-tool" type="button" data-tooltip="Demo Class" aria-label="Demo Class"></button>
+        <button id="newQuestionBtn" class="btn btn-tool primary" type="button" data-tooltip="New Question" aria-label="New Question"></button>
+        <button id="settingsBtn" class="btn btn-tool tooltip-end" type="button" data-tooltip="Classroom Settings" aria-label="Classroom Settings"></button>
       </div>
     </header>
 
@@ -1701,8 +1784,24 @@
         "fx-991CW 2ed": "991CW",
       };
 
+      const ICONS = {
+        qr: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h7"/></svg>`,
+        unlock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg>`,
+        lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
+        eye: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,
+        eyeOff: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.4 5.3A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1"/><path d="M6.6 6.6A17.8 17.8 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/></svg>`,
+        freeze: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/></svg>`,
+        aliases: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18"/><path d="M5 11l1.5-5.2A2 2 0 0 1 8.4 4.5h7.2a2 2 0 0 1 1.9 1.3L19 11"/><circle cx="8" cy="16.5" r="2.7"/><circle cx="16" cy="16.5" r="2.7"/><path d="M10.7 16.5h2.6"/></svg>`,
+        shuffle: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>`,
+        demo: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6.2L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9.2V3"/><path d="M7.5 15h9"/></svg>`,
+        newQuestion: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`,
+        settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+      };
+      const PEER_RETRY_DELAYS = [1200, 2000, 3000, 4000];
+      let peerRetryTimer = null;
+
       const state = {
-        roomCode: generateRoomCode(),
+        roomCode: "",
         round: 1,
         demoMode: false,
         qrCollapsed: false,
@@ -1734,7 +1833,8 @@
         toastTimer: null,
       };
 
-      // Restore optional saved display settings
+      // Restore saved display settings & persistent room code
+      let restoredRoomCode = false;
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
         if (typeof saved.clusterMaxDots === "number") state.clusterMaxDots = saved.clusterMaxDots;
@@ -1743,17 +1843,50 @@
           const filtered = saved.allowedModels.filter((m) => ALL_MODELS.includes(m));
           if (filtered.length > 0) state.allowedModels = filtered;
         }
+        if (typeof saved.roomCode === "string" && stripRoomCode(saved.roomCode).length >= 4) {
+          state.roomCode = formatRoomCode(saved.roomCode);
+          restoredRoomCode = true;
+        }
       } catch (_) {}
 
       const qs = new URLSearchParams(window.location.search);
-      if (qs.get("room")) state.roomCode = formatRoomCode(qs.get("room"));
+      if (qs.get("room") && stripRoomCode(qs.get("room")).length >= 4) {
+        state.roomCode = formatRoomCode(qs.get("room"));
+        restoredRoomCode = true;
+      } else if (!restoredRoomCode) {
+        state.roomCode = generateRoomCode();
+      }
       if (qs.get("demo") === "1") state.demoMode = true;
+
+      function knownStorageKey() {
+        return `calfx.classroom.known.${stripRoomCode(state.roomCode)}`;
+      }
+      function loadKnownStudentIds() {
+        try {
+          const arr = JSON.parse(sessionStorage.getItem(knownStorageKey()) || "[]");
+          if (Array.isArray(arr)) {
+            state.knownStudentIds = new Set(arr.map((id) => String(id)));
+          }
+        } catch (_) {}
+      }
+      function saveKnownStudentIds() {
+        try {
+          sessionStorage.setItem(knownStorageKey(), JSON.stringify(Array.from(state.knownStudentIds)));
+        } catch (_) {}
+      }
+      function clearKnownStudentIds() {
+        try {
+          sessionStorage.removeItem(knownStorageKey());
+        } catch (_) {}
+      }
+      loadKnownStudentIds();
 
       // DOM refs
       const el = {
         statusPill: document.getElementById("statusPill"),
         statusText: document.getElementById("statusText"),
         compactCodeChip: document.getElementById("compactCodeChip"),
+        compactRoomCodeText: document.getElementById("compactRoomCodeText"),
         toggleQrBtn: document.getElementById("toggleQrBtn"),
         toggleRoomLockBtn: document.getElementById("toggleRoomLockBtn"),
         roomLockedNote: document.getElementById("roomLockedNote"),
@@ -1937,12 +2070,14 @@
       function persistSettings() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            roomCode: state.roomCode,
             clusterMaxDots: state.clusterMaxDots,
             showKeystrokeArc: state.showKeystrokeArc,
             allowedModels: state.allowedModels,
           }));
         } catch (_) {}
       }
+      persistSettings();
 
       // Unified answer classification & numeric sort metrics (real, complex |z|, vector ‖v‖, matrix det / Frobenius norm)
       function parseComplexString(raw) {
@@ -2364,26 +2499,47 @@
         }
       }
 
+      function setToolButton(btn, iconHtml, label, badgeText = "") {
+        const badgeHtml = badgeText ? `<span class="icon-badge">${escapeHtml(badgeText)}</span>` : "";
+        btn.innerHTML = `${iconHtml}${badgeHtml}`;
+        btn.setAttribute("data-tooltip", label);
+        btn.setAttribute("aria-label", label);
+      }
+
       function renderToolbar() {
         syncModelLockUI();
         el.compactCodeChip.hidden = !state.qrCollapsed;
-        el.compactCodeChip.textContent = `Code: ${state.roomCode}`;
+        el.compactRoomCodeText.textContent = state.roomCode;
 
-        el.toggleQrBtn.textContent = state.qrCollapsed ? "Show QR" : "Hide QR";
+        setToolButton(
+          el.toggleQrBtn,
+          ICONS.qr,
+          state.qrCollapsed ? "Show QR Code" : "Hide QR Code"
+        );
         el.toggleQrBtn.classList.toggle("active", state.qrCollapsed);
 
-        el.toggleRoomLockBtn.textContent = state.roomLocked ? "🔒 Room Locked" : "Lock Room";
+        setToolButton(
+          el.toggleRoomLockBtn,
+          state.roomLocked ? ICONS.lock : ICONS.unlock,
+          state.roomLocked ? "Unlock Room (Locked)" : "Lock Room"
+        );
         el.toggleRoomLockBtn.classList.toggle("room-lock-active", state.roomLocked);
         el.joinCard.classList.toggle("room-locked", state.roomLocked);
         el.roomLockedNote.hidden = !state.roomLocked;
 
-        el.toggleHideValuesBtn.textContent = state.hideValues ? "Reveal Values" : "Hide Values";
+        setToolButton(
+          el.toggleHideValuesBtn,
+          state.hideValues ? ICONS.eye : ICONS.eyeOff,
+          state.hideValues ? "Reveal Values" : "Hide Values"
+        );
         el.toggleHideValuesBtn.classList.toggle("blind-active", state.hideValues);
 
         el.toggleFreezeBtn.classList.toggle("freeze-active", state.frozen);
-        el.toggleFreezeBtn.textContent = state.frozen
-          ? (state.frozenQueuedCount > 0 ? `Frozen · +${state.frozenQueuedCount}` : "Frozen")
-          : "Freeze";
+        const freezeBadge = (state.frozen && state.frozenQueuedCount > 0) ? `+${state.frozenQueuedCount}` : "";
+        const freezeTip = state.frozen
+          ? (state.frozenQueuedCount > 0 ? `Unfreeze (+${state.frozenQueuedCount} queued)` : "Unfreeze Submissions")
+          : "Freeze Submissions";
+        setToolButton(el.toggleFreezeBtn, ICONS.freeze, freezeTip, freezeBadge);
         el.frozenBanner.hidden = !state.frozen;
         if (state.frozen) {
           el.frozenBanner.textContent = state.frozenQueuedCount > 0
@@ -2392,11 +2548,24 @@
         }
 
         el.toggleAliasesBtn.classList.toggle("active", state.pseudonymMode);
-        el.toggleAliasesBtn.textContent = state.pseudonymMode ? "Aliases On" : "Aliases";
+        setToolButton(
+          el.toggleAliasesBtn,
+          ICONS.aliases,
+          state.pseudonymMode ? "Disable Aliases" : "Enable Aliases"
+        );
+        setToolButton(el.shuffleAliasesBtn, ICONS.shuffle, "Shuffle Aliases");
         el.shuffleAliasesBtn.hidden = !state.pseudonymMode;
 
         el.toggleDemoBtn.classList.toggle("active", state.demoMode);
+        setToolButton(
+          el.toggleDemoBtn,
+          ICONS.demo,
+          state.demoMode ? "Exit Demo Class" : "Demo Class"
+        );
         el.simulateMoveBtn.hidden = !state.demoMode;
+
+        setToolButton(el.newQuestionBtn, ICONS.newQuestion, "New Question");
+        setToolButton(el.settingsBtn, ICONS.settings, "Classroom Settings");
 
         el.topGrid.classList.toggle("qr-collapsed", state.qrCollapsed);
         el.joinCard.style.display = state.qrCollapsed ? "none" : "flex";
@@ -2883,6 +3052,7 @@
             return;
           }
           state.knownStudentIds.add(sid);
+          saveKnownStudentIds();
           state.connections.set(conn.peer, { conn, studentId: sid });
           const existing = state.liveStudents.get(sid);
           state.liveStudents.set(sid, {
@@ -2939,6 +3109,7 @@
             return;
           }
           state.knownStudentIds.add(sid);
+          saveKnownStudentIds();
           state.connections.set(conn.peer, { conn, studentId: sid });
           const numericAns = (typeof msg.numericAns === "number" && Number.isFinite(msg.numericAns))
             ? msg.numericAns
@@ -2982,14 +3153,18 @@
         }
       }
 
-      async function startPeerHost() {
+      async function startPeerHost(retryAttempt = 0) {
+        if (peerRetryTimer !== null) {
+          window.clearTimeout(peerRetryTimer);
+          peerRetryTimer = null;
+        }
         if (state.peer) {
           try { state.peer.destroy(); } catch (_) {}
           state.peer = null;
         }
         state.connections.clear();
         state.connectionStatus = "connecting";
-        state.statusMessage = "Connecting to signaling…";
+        state.statusMessage = retryAttempt > 0 ? "Reconnecting room…" : "Connecting to signaling…";
         renderToolbar();
 
         try {
@@ -3001,11 +3176,17 @@
           return;
         }
 
-        const peerId = `calfx-room-${stripRoomCode(state.roomCode)}`;
+        const activeRoomAtStart = state.roomCode;
+        const peerId = `calfx-room-${stripRoomCode(activeRoomAtStart)}`;
         const peer = new window.Peer(peerId, { debug: 0 });
         state.peer = peer;
 
         peer.on("open", () => {
+          if (state.peer !== peer) return;
+          if (peerRetryTimer !== null) {
+            window.clearTimeout(peerRetryTimer);
+            peerRetryTimer = null;
+          }
           state.connectionStatus = "live";
           state.statusMessage = `Live · ${state.roomCode}`;
           renderToolbar();
@@ -3028,6 +3209,20 @@
         });
 
         peer.on("error", (err) => {
+          if (state.peer !== peer) return;
+          if (err && err.type === "unavailable-id" && retryAttempt < PEER_RETRY_DELAYS.length) {
+            const delay = PEER_RETRY_DELAYS[retryAttempt];
+            state.connectionStatus = "connecting";
+            state.statusMessage = "Reconnecting room…";
+            renderToolbar();
+            peerRetryTimer = window.setTimeout(() => {
+              peerRetryTimer = null;
+              if (state.roomCode === activeRoomAtStart) {
+                startPeerHost(retryAttempt + 1);
+              }
+            }, delay);
+            return;
+          }
           state.connectionStatus = "error";
           state.statusMessage = err && err.type === "unavailable-id" ? "Room code in use" : (err?.message || "Connection error");
           renderToolbar();
@@ -3039,6 +3234,19 @@
           }
         });
       }
+
+      function releasePeerHost() {
+        if (peerRetryTimer !== null) {
+          window.clearTimeout(peerRetryTimer);
+          peerRetryTimer = null;
+        }
+        if (state.peer) {
+          try { state.peer.destroy(); } catch (_) {}
+          state.peer = null;
+        }
+      }
+      window.addEventListener("pagehide", releasePeerHost);
+      window.addEventListener("beforeunload", releasePeerHost);
 
       // Event wiring
       el.toggleQrBtn.addEventListener("click", () => {
@@ -3052,9 +3260,16 @@
         showToast(state.roomLocked ? "Room locked — existing students can still reconnect" : "Room unlocked for new students");
       });
 
-      el.compactCodeChip.addEventListener("click", () => {
+      const copyCompactRoomCode = () => {
         navigator.clipboard?.writeText(state.roomCode).catch(() => {});
         showToast(`Copied room code ${state.roomCode}`);
+      };
+      el.compactCodeChip.addEventListener("click", copyCompactRoomCode);
+      el.compactCodeChip.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          copyCompactRoomCode();
+        }
       });
 
       el.toggleHideValuesBtn.addEventListener("click", () => {
@@ -3212,7 +3427,9 @@
       });
 
       el.regenRoomBtn.addEventListener("click", () => {
+        clearKnownStudentIds();
         state.roomCode = generateRoomCode();
+        persistSettings();
         state.liveStudents.clear();
         state.knownStudentIds.clear();
         state.roomLocked = false;
