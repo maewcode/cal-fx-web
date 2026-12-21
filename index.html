@@ -434,34 +434,61 @@
 
     /* Sections */
     section.block {
-      padding: 36px 0;
+      padding: 40px 0;
     }
     .section-head {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 16px;
+      gap: 20px;
       margin-bottom: 20px;
       flex-wrap: wrap;
+    }
+    .section-head-copy {
+      min-width: 0;
+      flex: 1 1 360px;
+    }
+    .section-head-aside {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      max-width: 100%;
     }
     .section-kicker {
       font-size: 12px;
       letter-spacing: 0.6px;
       text-transform: uppercase;
       color: var(--terracotta);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
     .section-head h2 {
-      margin: 0;
-      font-size: clamp(24px, 3vw, 32px);
+      margin: 0 0 8px;
+      font-size: clamp(24px, 2.9vw, 32px);
       font-weight: 400;
       letter-spacing: -0.02em;
+      line-height: 1.18;
     }
     .section-sub {
       margin: 0;
       font-size: 14.5px;
       color: var(--ink-muted);
-      max-width: 50ch;
+      max-width: 58ch;
+      line-height: 1.55;
+    }
+    .section-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     }
 
     .card {
@@ -469,21 +496,25 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-card);
-      padding: 20px;
+      padding: 26px;
+    }
+    .stage-surface {
+      background: linear-gradient(180deg, #F8F9FB 0%, #ECEFF4 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
     }
 
     /* Combined Interactive 4-Model Showcase */
+    .models-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
     .models-interactive {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-card);
-      padding: 26px;
       display: grid;
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
       gap: 28px;
       align-items: center;
-      margin-bottom: 18px;
     }
     .model-picker-list {
       display: flex;
@@ -553,83 +584,144 @@
     .badge-calc { background: var(--cobalt-soft); color: var(--cobalt); }
     .badge-math { background: var(--lcd-bg); color: var(--lcd-ink); border: 1px solid var(--lcd-border); }
 
+    /* Half/Half Light & Dark Split Slider Phone Stage */
     .single-phone-stage {
-      background: linear-gradient(180deg, #F8F9FB 0%, #ECEFF4 100%);
-      border: 1px solid var(--border);
-      border-radius: 16px;
       padding: 24px 20px 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 16px;
       min-width: 0;
     }
-    .phone-toggle-btn {
-      position: relative;
-      display: block;
+    .phone-compare-bezel {
       width: 100%;
       max-width: 286px;
       padding: 7px;
-      margin: 0;
-      border: none;
       border-radius: 38px;
       background: #1A1D21;
       box-shadow: 0 24px 50px -20px rgba(15, 23, 42, 0.38), 0 4px 10px rgba(15, 23, 42, 0.08);
-      cursor: pointer;
-      transition: transform 0.16s ease, box-shadow 0.18s ease;
+      user-select: none;
+      -webkit-user-select: none;
     }
-    .phone-toggle-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 28px 56px -20px rgba(15, 23, 42, 0.44), 0 6px 14px rgba(15, 23, 42, 0.1);
+    .phone-compare-viewport {
+      position: relative;
+      width: 100%;
+      border-radius: 32px;
+      overflow: hidden;
+      cursor: ew-resize;
+      touch-action: none;
+      background: #111316;
+      --split: 50%;
     }
-    .phone-toggle-btn:active {
-      transform: scale(0.985);
-    }
-    .phone-toggle-btn:focus-visible {
+    .phone-compare-viewport:focus-visible {
       outline: 2px solid var(--terracotta);
       outline-offset: 4px;
     }
-    .phone-toggle-btn img {
+    .compare-img-base {
+      display: block;
       width: 100%;
       height: auto;
-      display: block;
-      border-radius: 32px;
-      transition: opacity 0.16s ease;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
     }
-    .phone-toggle-btn.is-swapping img {
-      opacity: 0.45;
+    .compare-img-light {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);
     }
-    .theme-hint-pill {
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--split, 50%);
+      width: 2px;
+      margin-left: -1px;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.22), 0 0 12px rgba(15, 23, 42, 0.35);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .compare-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 38px;
+      height: 38px;
+      margin-left: -19px;
+      margin-top: -19px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px solid var(--terracotta);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.26), 0 1px 3px rgba(15, 23, 42, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--terracotta);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .phone-compare-viewport:hover .compare-knob {
+      transform: scale(1.05);
+    }
+    .phone-compare-viewport.is-dragging .compare-knob {
+      transform: scale(1.1);
+      box-shadow: 0 6px 18px rgba(154, 74, 24, 0.32), 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+    .phone-compare-viewport.is-snapping .compare-img-light {
+      transition: clip-path 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .phone-compare-viewport.is-snapping .compare-divider {
+      transition: left 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .compare-controls {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 6px 14px;
+      gap: 3px;
+      padding: 4px;
       border-radius: 999px;
-      border: 1px solid var(--border-strong);
       background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      max-width: 100%;
+    }
+    .compare-preset-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 13px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
       color: var(--ink-muted);
       font-family: inherit;
       font-size: 12.5px;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-      max-width: 100%;
-      text-align: center;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
     }
-    .theme-hint-pill:hover {
+    .compare-preset-btn:hover {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+    .compare-preset-btn:focus-visible {
+      outline: 2px solid var(--terracotta);
+      outline-offset: 2px;
+    }
+    .compare-preset-btn.active {
       background: var(--terracotta-soft);
-      border-color: var(--terracotta);
       color: var(--terracotta);
     }
-    .theme-hint-pill.dark-active {
+    .compare-preset-btn[data-split="0"].active {
       background: #1C1E21;
-      border-color: #2E3238;
       color: #F3F4F6;
-    }
-    .theme-hint-pill.dark-active:hover {
-      background: #2A2E35;
-      border-color: #3E444D;
-      color: #FFFFFF;
     }
 
     /* Feature Comparison Table */
@@ -713,41 +805,12 @@
 
     /* Static Classroom Side-by-Side Solutions */
     .showcase-card {
-      padding: 28px;
       display: flex;
       flex-direction: column;
       gap: 20px;
     }
-    .showcase-head {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 18px;
-      flex-wrap: wrap;
-    }
-    .showcase-head h2 {
-      margin: 0 0 8px;
-      font-size: clamp(24px, 2.8vw, 31px);
-      font-weight: 400;
-      letter-spacing: -0.02em;
-      line-height: 1.18;
-    }
-    .showcase-head p {
-      margin: 0;
-      color: var(--ink-muted);
-      font-size: 15px;
-      max-width: 56ch;
-    }
-    .showcase-head .cta-row {
-      margin-bottom: 0;
-      flex-shrink: 1;
-      max-width: 100%;
-    }
 
     .solutions-stage {
-      background: #ECEEF1;
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
       padding: 16px;
     }
     .solutions-grid {
@@ -915,31 +978,64 @@
     /* iPad Workspace Card */
     .ipad-card {
       display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
       gap: 28px;
       align-items: center;
-      padding: 28px;
     }
-    .feature-list {
-      list-style: none;
-      padding: 0;
-      margin: 16px 0 22px;
+    .ipad-stage {
+      padding: 18px;
+    }
+    .ipad-shot {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #1A1D21;
+      padding: 7px;
+      box-shadow: var(--shadow-shot);
+    }
+    .ipad-shot img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 9px;
+    }
+    .ipad-features-stack {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
-    .feature-list li {
+    .ipad-feature-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 16px;
       display: flex;
       align-items: flex-start;
-      gap: 10px;
+      gap: 12px;
+    }
+    .ipad-feature-body {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .ipad-feature-body h3 {
+      margin: 0;
       font-size: 14.5px;
+      font-weight: 400;
+      color: var(--ink);
+    }
+    .ipad-feature-body p {
+      margin: 0;
+      font-size: 13px;
       color: var(--ink-muted);
+      line-height: 1.48;
     }
     .check-pill {
       flex-shrink: 0;
-      width: 20px;
-      height: 20px;
-      margin-top: 2px;
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
       border-radius: 50%;
       background: var(--lcd-bg);
       color: var(--lcd-ink);
@@ -948,20 +1044,6 @@
       align-items: center;
       justify-content: center;
       font-size: 11px;
-    }
-    .ipad-shot {
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #1A1D21;
-      padding: 8px;
-      box-shadow: var(--shadow-shot);
-    }
-    .ipad-shot img {
-      width: 100%;
-      height: auto;
-      display: block;
-      border-radius: 10px;
     }
 
     /* Footer */
@@ -1011,17 +1093,20 @@
     }
     @media (max-width: 600px) {
       .nav-links { display: none; }
+      section.block { padding: 28px 0; }
       .teacher-features-grid {
         grid-template-columns: 1fr;
       }
-      .showcase-card, .ipad-card, .models-interactive { padding: 18px; }
+      .card { padding: 18px; }
       .single-phone-stage { padding: 18px 14px 16px; }
-      .phone-toggle-btn { max-width: 248px; border-radius: 32px; padding: 6px; }
-      .phone-toggle-btn img { border-radius: 27px; }
-      .theme-hint-pill { font-size: 11.5px; padding: 6px 12px; }
+      .phone-compare-bezel { max-width: 248px; border-radius: 32px; padding: 6px; }
+      .phone-compare-viewport { border-radius: 27px; }
+      .compare-knob { width: 34px; height: 34px; margin-left: -17px; margin-top: -17px; }
+      .compare-preset-btn { font-size: 11.5px; padding: 5px 10px; }
       .solutions-stage { padding: 10px; }
-      .showcase-head .cta-row { width: 100%; }
-      .showcase-head .cta-row .btn { flex: 1 1 auto; }
+      .ipad-stage { padding: 12px; }
+      .section-head-aside { width: 100%; }
+      .section-head-aside .btn { flex: 1 1 auto; }
       .hero-hist-card { padding: 11px; }
       .hero-hist-stage { height: 224px; }
       .hero-pill-left,
@@ -1045,7 +1130,7 @@
     @media (prefers-reduced-motion: reduce) {
       .hero-dot { transition: none !important; }
       .hero-live-dot { animation: none !important; }
-      .phone-toggle-btn, .phone-toggle-btn img { transition: none !important; }
+      .compare-img-light, .compare-divider, .compare-knob { transition: none !important; }
     }
   </style>
 </head>
@@ -1057,8 +1142,8 @@
         <span>cal-fx</span>
       </a>
       <nav class="nav-links" aria-label="Main navigation">
-        <a href="#models">Calculator App</a>
         <a href="#classroom">Live Classroom</a>
+        <a href="#models">Calculator App</a>
         <a href="#ipad">iPad Workspace</a>
         <a href="./support/">Support &amp; Privacy</a>
       </nav>
@@ -1126,183 +1211,24 @@
       </div>
     </section>
 
-    <!-- Introduce the Calculator App: Interactive 4-Model Selector + Single Light/Dark Phone + Comparison Table -->
-    <section id="models" class="block">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">The Calculator App</div>
-          <h2>Four Physical Classroom Calculators in One App</h2>
-        </div>
-        <p class="section-sub">
-          Select a model to preview its layout, and click the calculator screen to toggle Light and Dark themes.
-        </p>
-      </div>
-
-      <div class="models-interactive">
-        <div class="model-picker-list" role="tablist" aria-label="Select calculator model">
-          <button type="button" class="model-picker-btn active" role="tab" aria-selected="true" data-model="50fh">
-            <span class="model-picker-top">
-              <span class="model-picker-title">fx-50FH II</span>
-              <span class="model-badge badge-prog">Programmable</span>
-            </span>
-            <p class="model-picker-desc">
-              HKDSE-ready programmable calculator with multi-slot programs, inline editing,
-              byte usage tracking, and one-tap deep-link program sharing.
-            </p>
-          </button>
-
-          <button type="button" class="model-picker-btn" role="tab" aria-selected="false" data-model="3650p">
-            <span class="model-picker-top">
-              <span class="model-picker-title">fx-3650P II</span>
-              <span class="model-badge badge-calc">Calculus</span>
-            </span>
-            <p class="model-picker-desc">
-              Programmable scientific model with built-in numerical calculus (<code>∫</code>, <code>d/dx</code>),
-              complex mode, statistics, and regression workflows.
-            </p>
-          </button>
-
-          <button type="button" class="model-picker-btn" role="tab" aria-selected="false" data-model="991ex">
-            <span class="model-picker-top">
-              <span class="model-picker-title">fx-991EX</span>
-              <span class="model-badge badge-math">2D Textbook</span>
-            </span>
-            <p class="model-picker-desc">
-              Natural textbook display for fractions, roots, matrices, vectors, equations,
-              inequalities, ratios, distributions, spreadsheet, and tabular statistics.
-            </p>
-          </button>
-
-          <button type="button" class="model-picker-btn" role="tab" aria-selected="false" data-model="991cw">
-            <span class="model-picker-top">
-              <span class="model-picker-title">fx-991CW 2ed</span>
-              <span class="model-badge badge-math">2D Textbook</span>
-            </span>
-            <p class="model-picker-desc">
-              Modern ClassWiz layout featuring 2D math entry, exact surd and fraction output,
-              user <code>f(x)</code>/<code>g(x)</code>, Math Box, and adaptive Light/Dark themes.
-            </p>
-          </button>
-        </div>
-
-        <div class="single-phone-stage">
-          <button type="button" class="phone-toggle-btn" id="modelPhoneToggle" aria-label="Toggle Light and Dark theme for calculator preview">
-            <img id="modelPhoneImg" src="./assets/screenshots/model-50fh-light.png" alt="fx-50FH II calculator preview in Light mode" />
-          </button>
-          <button type="button" class="theme-hint-pill" id="modelThemeHint">
-            <span id="modelThemeIcon" aria-hidden="true">☀</span>
-            <span id="modelThemeText">Light Mode · Click calculator for Dark</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="models-table-card">
-        <div class="models-table-wrap">
-          <table class="models-table" aria-label="Feature comparison across the four cal-fx calculator models">
-            <thead>
-              <tr>
-                <th class="feature-col-head">Feature</th>
-                <th data-col="50fh" class="col-active">fx-50FH II</th>
-                <th data-col="3650p">fx-3650P II</th>
-                <th data-col="991ex">fx-991EX</th>
-                <th data-col="991cw">fx-991CW 2ed</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="feature-name">Display</td>
-                <td data-col="50fh" class="col-active">Classic 2-line</td>
-                <td data-col="3650p">Classic 2-line</td>
-                <td data-col="991ex">2D Textbook</td>
-                <td data-col="991cw">2D Textbook</td>
-              </tr>
-              <tr>
-                <td class="feature-name">Programmable (<code>PRGM</code>)</td>
-                <td data-col="50fh" class="col-active"><span class="tbl-yes" aria-label="Supported">✓</span></td>
-                <td data-col="3650p"><span class="tbl-yes" aria-label="Supported">✓</span></td>
-                <td data-col="991ex"><span class="tbl-no" aria-label="Not included">—</span></td>
-                <td data-col="991cw"><span class="tbl-no" aria-label="Not included">—</span></td>
-              </tr>
-              <tr>
-                <td class="feature-name">Built-in Formulas (<code>FMLA</code>)</td>
-                <td data-col="50fh" class="col-active">23 formulas</td>
-                <td data-col="3650p"><span class="tbl-no" aria-label="Not included">—</span></td>
-                <td data-col="991ex"><span class="tbl-no" aria-label="Not included">—</span></td>
-                <td data-col="991cw"><span class="tbl-no" aria-label="Not included">—</span></td>
-              </tr>
-              <tr>
-                <td class="feature-name">Numerical Calculus (<code>∫</code>, <code>d/dx</code>)</td>
-                <td data-col="50fh" class="col-active"><span class="tbl-no" aria-label="Not included">—</span></td>
-                <td data-col="3650p"><span class="tbl-yes" aria-label="Supported">✓</span></td>
-                <td data-col="991ex"><span class="tbl-yes" aria-label="Supported">✓</span></td>
-                <td data-col="991cw"><span class="tbl-yes" aria-label="Supported">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feature-name">Complex / Base-N / Stat / Reg</td>
-                <td data-col="50fh" class="col-active"><span class="tbl-yes" aria-label="Supported">✓</span></td>
-                <td data-col="3650p"><span class="tbl-yes" aria-label="Supported">✓</span></td>
-                <td data-col="991ex"><span class="tbl-yes" aria-label="Supported">✓</span></td>
-                <td data-col="991cw"><span class="tbl-yes" aria-label="Supported">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feature-name">Matrix / Vector / Equations</td>
-                <td data-col="50fh" class="col-active"><span class="tbl-no" aria-label="Not included">—</span></td>
-                <td data-col="3650p"><span class="tbl-no" aria-label="Not included">—</span></td>
-                <td data-col="991ex"><span class="tbl-yes" aria-label="Supported">✓</span></td>
-                <td data-col="991cw"><span class="tbl-yes" aria-label="Supported">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feature-name">Distribution / Table / Spreadsheet</td>
-                <td data-col="50fh" class="col-active"><span class="tbl-no" aria-label="Not included">—</span></td>
-                <td data-col="3650p"><span class="tbl-no" aria-label="Not included">—</span></td>
-                <td data-col="991ex"><span class="tbl-yes" aria-label="Supported">✓</span></td>
-                <td data-col="991cw"><span class="tbl-yes" aria-label="Supported">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feature-name">User <code>f(x)</code>/<code>g(x)</code> &amp; Math Box</td>
-                <td data-col="50fh" class="col-active"><span class="tbl-no" aria-label="Not included">—</span></td>
-                <td data-col="3650p"><span class="tbl-no" aria-label="Not included">—</span></td>
-                <td data-col="991ex"><span class="tbl-no" aria-label="Not included">—</span></td>
-                <td data-col="991cw"><span class="tbl-yes" aria-label="Supported">✓</span></td>
-              </tr>
-              <tr>
-                <td class="feature-name">Scientific Constants</td>
-                <td data-col="50fh" class="col-active">40 (CODATA 2000)</td>
-                <td data-col="3650p"><span class="tbl-no" aria-label="Not included">—</span></td>
-                <td data-col="991ex">47 (CODATA 2010)</td>
-                <td data-col="991cw">47 (CODATA 2018)</td>
-              </tr>
-              <tr>
-                <td class="feature-name">Live Classroom &amp; iPad Pencil Notes</td>
-                <td data-col="50fh" class="col-active"><span class="tbl-yes" aria-label="Supported">✓</span></td>
-                <td data-col="3650p"><span class="tbl-yes" aria-label="Supported">✓</span></td>
-                <td data-col="991ex"><span class="tbl-yes" aria-label="Supported">✓</span></td>
-                <td data-col="991cw"><span class="tbl-yes" aria-label="Supported">✓</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- Live Classroom: Static Side-by-Side Student Solutions -->
+    <!-- Section 2: Side-by-Side Solutions Comparison -->
     <section id="classroom" class="block">
-      <article class="card showcase-card">
-        <div class="showcase-head">
-          <div>
-            <div class="section-kicker">WebRTC Live Classroom</div>
-            <h2>Compare Student Solutions Side by Side</h2>
-            <p>
-              Select any 2–4 students from the live histogram to project their step-by-step calculator workflows together — highlighting angle settings, keystroke counts, and problem-solving methods.
-            </p>
-          </div>
-          <div class="cta-row">
-            <a href="./classroom/" class="btn btn-primary">Open Teacher Dashboard</a>
-            <a href="./classroom/?demo=1" class="btn">Try 26-Student Demo</a>
-          </div>
+      <div class="section-head">
+        <div class="section-head-copy">
+          <div class="section-kicker">WebRTC Live Classroom</div>
+          <h2>Compare Student Solutions Side by Side</h2>
+          <p class="section-sub">
+            Select any 2–4 students from the live histogram to project their step-by-step calculator workflows together — highlighting angle settings, keystroke counts, and problem-solving methods.
+          </p>
         </div>
+        <div class="section-head-aside">
+          <a href="./classroom/" class="btn btn-primary">Open Teacher Dashboard</a>
+          <a href="./classroom/?demo=1" class="btn">Try 26-Student Demo</a>
+        </div>
+      </div>
 
-        <div class="solutions-stage" aria-label="Example side-by-side comparison of three student calculator solutions">
+      <article class="card showcase-card">
+        <div class="solutions-stage stage-surface" aria-label="Example side-by-side comparison of three student calculator solutions">
           <div class="solutions-grid">
             <!-- David Pang (PRGM orange) -->
             <article class="wf-card" style="--mode-accent:#B84A00;">
@@ -1453,35 +1379,247 @@
       </article>
     </section>
 
-    <!-- iPad Workspace Highlight -->
-    <section id="ipad" class="block">
-      <article class="card ipad-card">
-        <div class="ipad-shot">
-          <img src="./assets/screenshots/ipad-workspace.png" alt="cal-fx iPad split workspace showing fx-991CW 2ed calculator, Memory drawer, and Apple Pencil notes" />
-        </div>
-        <div>
-          <div class="section-kicker">Designed for iPad</div>
-          <h2 style="margin:0 0 10px;font-size:clamp(24px,2.8vw,30px);font-weight:400;letter-spacing:-0.02em;">
-            Calculator Meets Scratchpad &amp; Live Memory
-          </h2>
-          <p style="margin:0 0 16px;color:var(--ink-muted);font-size:15px;">
-            Keep the full-height calculator alongside a slide-out classroom workspace built for
-            teaching, projection, and exam revision.
+    <!-- Section 3: The Calculator App (4-Model Picker + Light/Dark Split Slider + Comparison Table) -->
+    <section id="models" class="block">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <div class="section-kicker">The Calculator App</div>
+          <h2>Four Physical Classroom Calculators in One App</h2>
+          <p class="section-sub">
+            Select a model to preview its layout, and slide the handle left or right to compare Light and Dark themes side by side.
           </p>
-          <ul class="feature-list" style="margin-bottom:0;">
-            <li>
-              <span class="check-pill">✓</span>
-              <span><strong>Native Apple Pencil notes:</strong> Multi-page PencilKit canvas with pen, highlighter, lasso, and custom colors.</span>
-            </li>
-            <li>
-              <span class="check-pill">✓</span>
-              <span><strong>Live registers &amp; data stacks:</strong> Monitor <code>Ans</code>, <code>A–D</code>, <code>X</code>, <code>Y</code>, <code>M</code> and swipe to inspect SD/REG tables.</span>
-            </li>
-            <li>
-              <span class="check-pill">✓</span>
-              <span><strong>Program viewer &amp; bracket matching:</strong> Inspect fx-50FHII / fx-3650PII code with live key-press sequences.</span>
-            </li>
-          </ul>
+        </div>
+        <div class="section-head-aside">
+          <span class="section-meta-pill">4 Models · Light &amp; Dark</span>
+        </div>
+      </div>
+
+      <div class="models-stack">
+        <article class="card models-interactive">
+          <div class="model-picker-list" role="tablist" aria-label="Select calculator model">
+            <button type="button" class="model-picker-btn active" role="tab" aria-selected="true" data-model="50fh">
+              <span class="model-picker-top">
+                <span class="model-picker-title">fx-50FH II</span>
+                <span class="model-badge badge-prog">Programmable</span>
+              </span>
+              <p class="model-picker-desc">
+                HKDSE-ready programmable calculator with multi-slot programs, inline editing,
+                byte usage tracking, and one-tap deep-link program sharing.
+              </p>
+            </button>
+
+            <button type="button" class="model-picker-btn" role="tab" aria-selected="false" data-model="3650p">
+              <span class="model-picker-top">
+                <span class="model-picker-title">fx-3650P II</span>
+                <span class="model-badge badge-calc">Calculus</span>
+              </span>
+              <p class="model-picker-desc">
+                Programmable scientific model with built-in numerical calculus (<code>∫</code>, <code>d/dx</code>),
+                complex mode, statistics, and regression workflows.
+              </p>
+            </button>
+
+            <button type="button" class="model-picker-btn" role="tab" aria-selected="false" data-model="991ex">
+              <span class="model-picker-top">
+                <span class="model-picker-title">fx-991EX</span>
+                <span class="model-badge badge-math">2D Textbook</span>
+              </span>
+              <p class="model-picker-desc">
+                Natural textbook display for fractions, roots, matrices, vectors, equations,
+                inequalities, ratios, distributions, spreadsheet, and tabular statistics.
+              </p>
+            </button>
+
+            <button type="button" class="model-picker-btn" role="tab" aria-selected="false" data-model="991cw">
+              <span class="model-picker-top">
+                <span class="model-picker-title">fx-991CW 2ed</span>
+                <span class="model-badge badge-math">2D Textbook</span>
+              </span>
+              <p class="model-picker-desc">
+                Modern ClassWiz layout featuring 2D math entry, exact surd and fraction output,
+                user <code>f(x)</code>/<code>g(x)</code>, Math Box, and adaptive Light/Dark themes.
+              </p>
+            </button>
+          </div>
+
+          <div class="single-phone-stage stage-surface">
+            <div class="phone-compare-bezel">
+              <div
+                class="phone-compare-viewport"
+                id="modelCompareViewport"
+                role="slider"
+                tabindex="0"
+                aria-label="Drag slider left or right to compare Light and Dark calculator themes"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="50"
+              >
+                <img
+                  id="modelImgDark"
+                  class="compare-img-base"
+                  src="./assets/screenshots/model-50fh-dark.png"
+                  alt="fx-50FH II in Dark mode"
+                  draggable="false"
+                />
+                <img
+                  id="modelImgLight"
+                  class="compare-img-light"
+                  src="./assets/screenshots/model-50fh-light.png"
+                  alt="fx-50FH II in Light mode"
+                  draggable="false"
+                />
+                <div class="compare-divider" aria-hidden="true">
+                  <div class="compare-knob">
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="6.5 4.5 2.5 9 6.5 13.5"></polyline>
+                      <polyline points="11.5 4.5 15.5 9 11.5 13.5"></polyline>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="compare-controls" role="group" aria-label="Quick theme preview position">
+              <button type="button" class="compare-preset-btn" data-split="100" aria-pressed="false">☀ Light</button>
+              <button type="button" class="compare-preset-btn active" data-split="50" aria-pressed="true">◐ 50 / 50</button>
+              <button type="button" class="compare-preset-btn" data-split="0" aria-pressed="false">☾ Dark</button>
+            </div>
+          </div>
+        </article>
+
+        <div class="models-table-card">
+          <div class="models-table-wrap">
+            <table class="models-table" aria-label="Feature comparison across the four cal-fx calculator models">
+              <thead>
+                <tr>
+                  <th class="feature-col-head">Feature</th>
+                  <th data-col="50fh" class="col-active">fx-50FH II</th>
+                  <th data-col="3650p">fx-3650P II</th>
+                  <th data-col="991ex">fx-991EX</th>
+                  <th data-col="991cw">fx-991CW 2ed</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="feature-name">Display</td>
+                  <td data-col="50fh" class="col-active">Classic 2-line</td>
+                  <td data-col="3650p">Classic 2-line</td>
+                  <td data-col="991ex">2D Textbook</td>
+                  <td data-col="991cw">2D Textbook</td>
+                </tr>
+                <tr>
+                  <td class="feature-name">Programmable (<code>PRGM</code>)</td>
+                  <td data-col="50fh" class="col-active"><span class="tbl-yes" aria-label="Supported">✓</span></td>
+                  <td data-col="3650p"><span class="tbl-yes" aria-label="Supported">✓</span></td>
+                  <td data-col="991ex"><span class="tbl-no" aria-label="Not included">—</span></td>
+                  <td data-col="991cw"><span class="tbl-no" aria-label="Not included">—</span></td>
+                </tr>
+                <tr>
+                  <td class="feature-name">Built-in Formulas (<code>FMLA</code>)</td>
+                  <td data-col="50fh" class="col-active">23 formulas</td>
+                  <td data-col="3650p"><span class="tbl-no" aria-label="Not included">—</span></td>
+                  <td data-col="991ex"><span class="tbl-no" aria-label="Not included">—</span></td>
+                  <td data-col="991cw"><span class="tbl-no" aria-label="Not included">—</span></td>
+                </tr>
+                <tr>
+                  <td class="feature-name">Numerical Calculus (<code>∫</code>, <code>d/dx</code>)</td>
+                  <td data-col="50fh" class="col-active"><span class="tbl-no" aria-label="Not included">—</span></td>
+                  <td data-col="3650p"><span class="tbl-yes" aria-label="Supported">✓</span></td>
+                  <td data-col="991ex"><span class="tbl-yes" aria-label="Supported">✓</span></td>
+                  <td data-col="991cw"><span class="tbl-yes" aria-label="Supported">✓</span></td>
+                </tr>
+                <tr>
+                  <td class="feature-name">Complex / Base-N / Stat / Reg</td>
+                  <td data-col="50fh" class="col-active"><span class="tbl-yes" aria-label="Supported">✓</span></td>
+                  <td data-col="3650p"><span class="tbl-yes" aria-label="Supported">✓</span></td>
+                  <td data-col="991ex"><span class="tbl-yes" aria-label="Supported">✓</span></td>
+                  <td data-col="991cw"><span class="tbl-yes" aria-label="Supported">✓</span></td>
+                </tr>
+                <tr>
+                  <td class="feature-name">Matrix / Vector / Equations</td>
+                  <td data-col="50fh" class="col-active"><span class="tbl-no" aria-label="Not included">—</span></td>
+                  <td data-col="3650p"><span class="tbl-no" aria-label="Not included">—</span></td>
+                  <td data-col="991ex"><span class="tbl-yes" aria-label="Supported">✓</span></td>
+                  <td data-col="991cw"><span class="tbl-yes" aria-label="Supported">✓</span></td>
+                </tr>
+                <tr>
+                  <td class="feature-name">Distribution / Table / Spreadsheet</td>
+                  <td data-col="50fh" class="col-active"><span class="tbl-no" aria-label="Not included">—</span></td>
+                  <td data-col="3650p"><span class="tbl-no" aria-label="Not included">—</span></td>
+                  <td data-col="991ex"><span class="tbl-yes" aria-label="Supported">✓</span></td>
+                  <td data-col="991cw"><span class="tbl-yes" aria-label="Supported">✓</span></td>
+                </tr>
+                <tr>
+                  <td class="feature-name">User <code>f(x)</code>/<code>g(x)</code> &amp; Math Box</td>
+                  <td data-col="50fh" class="col-active"><span class="tbl-no" aria-label="Not included">—</span></td>
+                  <td data-col="3650p"><span class="tbl-no" aria-label="Not included">—</span></td>
+                  <td data-col="991ex"><span class="tbl-no" aria-label="Not included">—</span></td>
+                  <td data-col="991cw"><span class="tbl-yes" aria-label="Supported">✓</span></td>
+                </tr>
+                <tr>
+                  <td class="feature-name">Scientific Constants</td>
+                  <td data-col="50fh" class="col-active">40 (CODATA 2000)</td>
+                  <td data-col="3650p"><span class="tbl-no" aria-label="Not included">—</span></td>
+                  <td data-col="991ex">47 (CODATA 2010)</td>
+                  <td data-col="991cw">47 (CODATA 2018)</td>
+                </tr>
+                <tr>
+                  <td class="feature-name">Live Classroom &amp; iPad Pencil Notes</td>
+                  <td data-col="50fh" class="col-active"><span class="tbl-yes" aria-label="Supported">✓</span></td>
+                  <td data-col="3650p"><span class="tbl-yes" aria-label="Supported">✓</span></td>
+                  <td data-col="991ex"><span class="tbl-yes" aria-label="Supported">✓</span></td>
+                  <td data-col="991cw"><span class="tbl-yes" aria-label="Supported">✓</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Designed for iPad -->
+    <section id="ipad" class="block">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <div class="section-kicker">Designed for iPad</div>
+          <h2>Calculator Meets Scratchpad &amp; Live Memory</h2>
+          <p class="section-sub">
+            Keep the full-height calculator alongside a slide-out classroom workspace built for teaching, projection, and exam revision.
+          </p>
+        </div>
+        <div class="section-head-aside">
+          <span class="section-meta-pill">iPadOS · Apple Pencil</span>
+        </div>
+      </div>
+
+      <article class="card ipad-card">
+        <div class="ipad-stage stage-surface">
+          <div class="ipad-shot">
+            <img src="./assets/screenshots/ipad-workspace.png" alt="cal-fx iPad split workspace showing fx-991CW 2ed calculator, Memory drawer, and Apple Pencil notes" />
+          </div>
+        </div>
+        <div class="ipad-features-stack">
+          <div class="ipad-feature-item">
+            <span class="check-pill" aria-hidden="true">✓</span>
+            <div class="ipad-feature-body">
+              <h3>Native Apple Pencil Notes</h3>
+              <p>Multi-page PencilKit canvas with pen, highlighter, lasso, and custom colors right beside the keypad.</p>
+            </div>
+          </div>
+          <div class="ipad-feature-item">
+            <span class="check-pill" aria-hidden="true">✓</span>
+            <div class="ipad-feature-body">
+              <h3>Live Registers &amp; Data Stacks</h3>
+              <p>Monitor <code>Ans</code>, <code>A–D</code>, <code>X</code>, <code>Y</code>, <code>M</code> in real time and swipe to inspect SD/REG tables.</p>
+            </div>
+          </div>
+          <div class="ipad-feature-item">
+            <span class="check-pill" aria-hidden="true">✓</span>
+            <div class="ipad-feature-body">
+              <h3>Program Viewer &amp; Bracket Matching</h3>
+              <p>Inspect fx-50FH II and fx-3650P II code with highlighted brackets and step-by-step key-press sequences.</p>
+            </div>
+          </div>
         </div>
       </article>
     </section>
@@ -1750,7 +1888,7 @@
       }
     })();
 
-    // Interactive 4-Model Selector + Light/Dark Screenshot Toggle + Table Column Highlight
+    // Interactive 4-Model Selector + Half/Half Light/Dark Split Slider + Table Column Highlight
     (() => {
       const MODEL_INFO = {
         "50fh":  { name: "fx-50FH II",   light: "./assets/screenshots/model-50fh-light.png",  dark: "./assets/screenshots/model-50fh-dark.png" },
@@ -1761,12 +1899,11 @@
 
       const pickerBtns = Array.from(document.querySelectorAll(".model-picker-btn[data-model]"));
       const colCells = Array.from(document.querySelectorAll(".models-table [data-col]"));
-      const phoneBtn = document.getElementById("modelPhoneToggle");
-      const phoneImg = document.getElementById("modelPhoneImg");
-      const themeHint = document.getElementById("modelThemeHint");
-      const themeIcon = document.getElementById("modelThemeIcon");
-      const themeText = document.getElementById("modelThemeText");
-      if (!pickerBtns.length || !phoneBtn || !phoneImg || !themeHint) return;
+      const viewport = document.getElementById("modelCompareViewport");
+      const imgLight = document.getElementById("modelImgLight");
+      const imgDark = document.getElementById("modelImgDark");
+      const presetBtns = Array.from(document.querySelectorAll(".compare-preset-btn[data-split]"));
+      if (!pickerBtns.length || !viewport || !imgLight || !imgDark) return;
 
       // Preload all 8 model screenshots for instant switching
       Object.values(MODEL_INFO).forEach((m) => {
@@ -1777,11 +1914,57 @@
       });
 
       let currentModel = "50fh";
-      let currentTheme = "light";
+      let currentSplit = 50;
+      let isDragging = false;
+      let snapTimer = null;
 
-      function updateView(animateSwap = true) {
-        const info = MODEL_INFO[currentModel];
+      function clampSplit(val) {
+        return Math.max(0, Math.min(100, val));
+      }
+
+      function updatePresetState(pct) {
+        presetBtns.forEach((btn) => {
+          const target = Number(btn.dataset.split);
+          let active = false;
+          if (target === 100) active = pct >= 95;
+          else if (target === 0) active = pct <= 5;
+          else if (target === 50) active = pct >= 45 && pct <= 55;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+      }
+
+      function setSplit(pct, animate = false) {
+        currentSplit = clampSplit(pct);
+        if (snapTimer !== null) {
+          window.clearTimeout(snapTimer);
+          snapTimer = null;
+        }
+        if (animate) {
+          viewport.classList.add("is-snapping");
+          snapTimer = window.setTimeout(() => {
+            viewport.classList.remove("is-snapping");
+            snapTimer = null;
+          }, 240);
+        } else {
+          viewport.classList.remove("is-snapping");
+        }
+        viewport.style.setProperty("--split", `${currentSplit.toFixed(2)}%`);
+        viewport.setAttribute("aria-valuenow", String(Math.round(currentSplit)));
+        updatePresetState(currentSplit);
+      }
+
+      function setSplitFromClientX(clientX) {
+        const rect = viewport.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const pct = ((clientX - rect.left) / rect.width) * 100;
+        setSplit(pct, false);
+      }
+
+      function updateModel(modelKey) {
+        const info = MODEL_INFO[modelKey];
         if (!info) return;
+        currentModel = modelKey;
 
         pickerBtns.forEach((btn) => {
           const isActive = btn.dataset.model === currentModel;
@@ -1793,49 +1976,81 @@
           cell.classList.toggle("col-active", cell.dataset.col === currentModel);
         });
 
-        const nextSrc = currentTheme === "dark" ? info.dark : info.light;
-        const themeLabel = currentTheme === "dark" ? "Dark" : "Light";
-        phoneImg.alt = `${info.name} calculator preview in ${themeLabel} mode`;
-
-        if (currentTheme === "dark") {
-          themeHint.classList.add("dark-active");
-          themeIcon.textContent = "☾";
-          themeText.textContent = "Dark Mode · Click calculator for Light";
-        } else {
-          themeHint.classList.remove("dark-active");
-          themeIcon.textContent = "☀";
-          themeText.textContent = "Light Mode · Click calculator for Dark";
-        }
-
-        if (!phoneImg.src.endsWith(nextSrc.replace("./", ""))) {
-          if (animateSwap) {
-            phoneBtn.classList.add("is-swapping");
-            window.setTimeout(() => {
-              phoneImg.src = nextSrc;
-              phoneBtn.classList.remove("is-swapping");
-            }, 95);
-          } else {
-            phoneImg.src = nextSrc;
-          }
-        }
+        imgLight.src = info.light;
+        imgLight.alt = `${info.name} in Light mode`;
+        imgDark.src = info.dark;
+        imgDark.alt = `${info.name} in Dark mode`;
       }
 
       pickerBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
           const next = btn.dataset.model;
           if (!next || next === currentModel) return;
-          currentModel = next;
-          updateView(true);
+          updateModel(next);
         });
       });
 
-      function toggleTheme() {
-        currentTheme = currentTheme === "light" ? "dark" : "light";
-        updateView(true);
+      presetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = Number(btn.dataset.split);
+          if (!Number.isFinite(target)) return;
+          setSplit(target, true);
+        });
+      });
+
+      viewport.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        isDragging = true;
+        viewport.classList.add("is-dragging");
+        if (typeof viewport.setPointerCapture === "function") {
+          try {
+            viewport.setPointerCapture(e.pointerId);
+          } catch (_) {
+            // Ignore capture errors on synthetic pointer events
+          }
+        }
+        setSplitFromClientX(e.clientX);
+        e.preventDefault();
+      });
+
+      viewport.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        setSplitFromClientX(e.clientX);
+      });
+
+      function endDrag(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        viewport.classList.remove("is-dragging");
+        if (e && typeof viewport.releasePointerCapture === "function") {
+          try {
+            viewport.releasePointerCapture(e.pointerId);
+          } catch (_) {
+            // Ignore release errors if not captured
+          }
+        }
       }
 
-      phoneBtn.addEventListener("click", toggleTheme);
-      themeHint.addEventListener("click", toggleTheme);
+      viewport.addEventListener("pointerup", endDrag);
+      viewport.addEventListener("pointercancel", endDrag);
+
+      viewport.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          setSplit(currentSplit - 5, false);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          setSplit(currentSplit + 5, false);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          setSplit(0, true);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          setSplit(100, true);
+        }
+      });
+
+      setSplit(50, false);
     })();
   </script>
 </body>
