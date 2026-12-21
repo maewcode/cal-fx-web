@@ -26,10 +26,11 @@
       --terracotta: #9A4A18;
       --terracotta-hover: #833E13;
       --terracotta-soft: #F7EAE1;
+      --crimson: #B91C1C;
       --cobalt: #1D4ED8;
       --cobalt-soft: #E0ECFF;
       --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px -10px rgba(15, 23, 42, 0.09);
-      --shadow-shot: 0 18px 42px -18px rgba(15, 23, 42, 0.28), 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-shot: 0 18px 42px -18px rgba(15, 23, 42, 0.24), 0 2px 6px rgba(15, 23, 42, 0.05);
       --radius-lg: 18px;
       --radius-md: 12px;
     }
@@ -132,10 +133,10 @@
 
     /* Hero */
     .hero {
-      padding: 56px 0 40px;
+      padding: 52px 0 38px;
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-      gap: 44px;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.12fr);
+      gap: 36px;
       align-items: center;
     }
     .eyebrow {
@@ -153,22 +154,23 @@
     }
     .hero h1 {
       margin: 0 0 16px;
-      font-size: clamp(32px, 4.4vw, 48px);
+      font-size: clamp(31px, 4.2vw, 46px);
       line-height: 1.12;
       letter-spacing: -0.025em;
       font-weight: 400;
     }
     .hero p {
       margin: 0 0 26px;
-      font-size: 16.5px;
+      font-size: 16px;
       color: var(--ink-muted);
-      max-width: 50ch;
+      max-width: 48ch;
     }
     .cta-row {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
       margin-bottom: 20px;
+      max-width: 100%;
     }
     .hero-meta {
       display: flex;
@@ -190,45 +192,256 @@
       display: inline-block;
     }
 
-    /* Phone Showcase */
-    .phone-showcase {
+    /* Hero Live Animated Histogram Card */
+    .hero-hist-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-shot);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .hero-hist-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hero-hist-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--ink);
+      min-width: 0;
+    }
+    .dash-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--terracotta);
+      color: #FFFFFF;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .hero-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #DCFCE7;
+      border: 1px solid #BBF7D0;
+      color: #166534;
+      font-size: 11px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #16A34A;
+      animation: livePulse 1.8s ease-in-out infinite;
+    }
+    @keyframes livePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.35); }
+      50% { box-shadow: 0 0 0 4px rgba(22, 163, 74, 0); }
+    }
+    .hero-code-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+      margin-left: auto;
+    }
+    .hero-code-box .hc-lbl {
+      font-size: 9.5px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+    }
+    .hero-code-box .hc-val {
+      font-size: 13px;
+      letter-spacing: 0.6px;
+      color: var(--ink);
+    }
+
+    .hero-hist-stage {
+      position: relative;
+      height: 256px;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+    }
+    .hero-hist-stage::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 28px;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(166, 98, 56, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(166, 98, 56, 0.16) 1px, transparent 1px);
+      background-size: 16px 16px;
+      background-position: left bottom;
+    }
+    .hero-curve-svg {
+      position: absolute;
+      inset: 0 0 28px 0;
+      width: 100%;
+      height: calc(100% - 28px);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .hero-baseline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 28px;
+      height: 1px;
+      z-index: 2;
+      background: var(--border);
+    }
+    .hero-pill-left,
+    .hero-pill-right {
+      position: absolute;
+      top: 8px;
+      z-index: 4;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-pill-left {
+      left: 8px;
+      color: var(--terracotta);
+    }
+    .hero-pill-right {
+      right: 8px;
+      color: var(--ink-muted);
+    }
+    .hero-dots-layer {
+      position: absolute;
+      inset: 0 0 28px 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .hero-dot {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid var(--mode-border, var(--border));
+      background: var(--mode-bg, var(--surface-muted));
+      color: var(--mode-ink, var(--ink));
+      font-size: 9.5px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      padding: 10px 0;
+      will-change: transform, opacity;
+      transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 280ms ease;
     }
-    .phone-frame {
-      flex: 0 1 178px;
-      border-radius: 26px;
-      padding: 6px;
-      background: #1A1D21;
-      box-shadow: var(--shadow-shot);
-      transition: transform 0.25s ease;
+    .hero-dot.selected {
+      background: var(--mode-accent, var(--terracotta));
+      border-color: #FFFFFF;
+      color: #FFFFFF;
+      box-shadow: 0 0 0 1.8px var(--mode-accent, var(--terracotta));
     }
-    .phone-frame img {
-      width: 100%;
-      height: auto;
-      display: block;
-      border-radius: 21px;
+    .hero-dot svg.hero-arc {
+      position: absolute;
+      inset: -3.5px;
+      width: calc(100% + 7px);
+      height: calc(100% + 7px);
+      pointer-events: none;
     }
-    .phone-frame.center {
-      flex: 0 1 200px;
-      z-index: 2;
+    .hero-labels-row {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 28px;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      justify-items: center;
     }
-    .phone-frame.side-left { transform: translateY(14px); }
-    .phone-frame.side-right { transform: translateY(22px); }
+    .hero-bucket-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .hero-pending-tray {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px dashed var(--border-strong);
+      background: #FAFAFB;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      min-height: 38px;
+    }
+    .hero-pending-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hero-pending-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1.5px dashed var(--mode-border, var(--border-strong));
+      color: var(--mode-accent, var(--ink-muted));
+      font-size: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
 
     /* Sections */
     section.block {
-      padding: 40px 0;
+      padding: 36px 0;
     }
     .section-head {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       flex-wrap: wrap;
     }
     .section-kicker {
@@ -248,21 +461,58 @@
       margin: 0;
       font-size: 14.5px;
       color: var(--ink-muted);
-      max-width: 48ch;
+      max-width: 50ch;
     }
 
-    /* Models Grid */
-    .models-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
-    }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-card);
       padding: 20px;
+    }
+
+    /* Calculator App Intro Stage (3 iPhone Mockups) */
+    .app-intro-stage {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F3F7 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 28px 24px 34px;
+      margin-bottom: 18px;
+    }
+    .phone-showcase {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+    .phone-frame {
+      flex: 0 1 206px;
+      border-radius: 30px;
+      padding: 6px;
+      background: #1A1D21;
+      box-shadow: var(--shadow-shot);
+      margin: 0;
+    }
+    .phone-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 25px;
+    }
+    .phone-frame.center {
+      flex: 0 1 232px;
+      z-index: 2;
+    }
+    .phone-frame.side-left { transform: translateY(10px); }
+    .phone-frame.side-right { transform: translateY(16px); }
+
+    /* Models Grid */
+    .models-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
     }
     .model-card {
       display: flex;
@@ -291,7 +541,7 @@
       color: var(--ink-muted);
     }
 
-    /* Live Classroom Interactive Showcase */
+    /* Static Classroom Side-by-Side Solutions */
     .showcase-card {
       padding: 28px;
       display: flex;
@@ -324,552 +574,145 @@
       max-width: 100%;
     }
 
-    .scene-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .scene-tabs {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      flex: 1;
-      min-width: 0;
-    }
-    .scene-tab {
-      position: relative;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--ink-muted);
-      font-family: inherit;
-      font-size: 13px;
-      padding: 8px 14px 9px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-      white-space: nowrap;
-    }
-    .scene-tab:hover {
-      background: var(--surface-muted);
-      color: var(--ink);
-    }
-    .scene-tab.active {
-      background: var(--terracotta-soft);
-      border-color: #DFBDA9;
-      color: var(--terracotta);
-    }
-    .scene-tab-progress {
-      position: absolute;
-      left: 12px;
-      right: 12px;
-      bottom: 2px;
-      height: 2px;
-      border-radius: 999px;
-      background: var(--terracotta);
-      transform-origin: left center;
-      transform: scaleX(0);
-      opacity: 0;
-    }
-    .scene-tab.active .scene-tab-progress {
-      opacity: 0.72;
-    }
-    .scene-pause-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink-muted);
-      font-family: inherit;
-      font-size: 12.5px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-    .scene-pause-btn:hover {
-      background: var(--surface-muted);
-      color: var(--ink);
-    }
-
-    /* Mini Dashboard Frame */
-    .dash-frame {
+    .solutions-stage {
       background: #ECEEF1;
       border: 1px solid var(--border-strong);
-      border-radius: 18px;
-      padding: 14px;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .solutions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .wf-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-card);
+      padding: 15px 16px 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      overflow: hidden;
+      gap: 11px;
+      min-width: 0;
     }
-    .dash-topbar {
+    .wf-head {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 10px;
-      flex-wrap: wrap;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 12px;
-    }
-    .dash-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13.5px;
-      color: var(--ink);
       min-width: 0;
     }
-    .dash-mark {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      background: var(--terracotta);
-      color: #FFFFFF;
-      font-size: 11px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .dash-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: #DCFCE7;
-      color: #166534;
-      font-size: 11px;
-      white-space: nowrap;
-    }
-    .dash-status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #16A34A;
-    }
-    .dash-pills {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .dash-pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink-muted);
-      font-size: 11.5px;
-      white-space: nowrap;
-      transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease;
-    }
-    .dash-pill.sage-active {
-      background: var(--lcd-bg);
-      border-color: var(--lcd-border);
-      color: var(--lcd-ink);
-    }
-    .dash-pill.terracotta-active {
-      background: var(--terracotta-soft);
-      border-color: #DFBDA9;
-      color: var(--terracotta);
-    }
-    .dash-pill.amber-active {
-      background: #FEF3C7;
-      border-color: #F5CE75;
-      color: #92400E;
-    }
-
-    .dash-main {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 12px;
-      transition: grid-template-columns 0.25s ease;
-    }
-    .dash-main.with-models {
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.72fr);
-    }
-
-    .dash-chart-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 0;
-    }
-    .dash-chart-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 11px;
-      letter-spacing: 0.45px;
-      text-transform: uppercase;
-      color: var(--ink-subtle);
-    }
-    .dash-chart-meta {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 11.5px;
-      letter-spacing: 0;
-      text-transform: none;
-      color: var(--terracotta);
-    }
-    .dash-frozen-banner {
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #FEF3C7;
-      border: 1px solid #F5CE75;
-      color: #92400E;
-      font-size: 10.5px;
-      letter-spacing: 0;
-      text-transform: none;
-    }
-    .dash-frozen-banner[hidden] { display: none !important; }
-
-    .showcase-stage {
-      position: relative;
-      height: 192px;
-      width: 100%;
-      overflow: hidden;
-    }
-    .showcase-curve-svg {
-      position: absolute;
-      inset: 0 0 28px 0;
-      width: 100%;
-      height: calc(100% - 28px);
-      pointer-events: none;
-    }
-    .showcase-baseline {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 28px;
-      height: 1px;
-      background: var(--border);
-    }
-    .showcase-labels-row {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 26px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      align-items: center;
-      justify-items: center;
-    }
-    .sc-bucket-label {
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      color: var(--ink-muted);
-      border: 1px solid transparent;
-      background: transparent;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.14s ease;
-    }
-    .sc-bucket-label.hidden-val {
-      background: var(--surface-muted);
-      border: 1px dashed var(--border-strong);
-      color: var(--ink);
-    }
-    .sc-bucket-label.pressing {
-      transform: scale(0.92);
-      background: #FEF3C7;
-      border: 1px solid #F5CE75;
-      color: #92400E;
-    }
-    .sc-bucket-label.peeked-val {
-      background: #FEF3C7;
-      border: 1px solid #F5CE75;
-      color: #92400E;
-    }
-
-    .showcase-dots-layer {
-      position: absolute;
-      inset: 0 0 28px 0;
-      pointer-events: none;
-    }
-    .sc-dot {
-      position: absolute;
-      left: 0;
-      top: 0;
+    .wf-avatar {
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      background: #FFFFFF;
-      border: 1.5px solid #64748B;
-      color: #1E293B;
-      font-size: 10.5px;
-      display: flex;
+      background: var(--mode-accent);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      will-change: transform;
-      transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
-                  border-color 280ms ease,
-                  background-color 280ms ease,
-                  color 280ms ease,
-                  box-shadow 280ms ease;
-      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
+      position: relative;
+      flex-shrink: 0;
     }
-    .sc-dot svg.sc-arc {
+    .wf-avatar svg.wf-arc {
       position: absolute;
       inset: -4px;
       width: calc(100% + 8px);
       height: calc(100% + 8px);
       pointer-events: none;
     }
-    .sc-dot.selected {
-      background: var(--terracotta);
-      border-color: var(--terracotta);
-      color: #FFFFFF;
-      box-shadow: 0 0 0 3px rgba(154, 74, 24, 0.18);
-    }
-    .sc-dot.mismatch {
-      background: #FDE8E8;
-      border-color: #B91C1C;
-      color: #991B1B;
-    }
-    .sc-dot.mismatch.selected {
-      background: #B91C1C;
-      border-color: #B91C1C;
-      color: #FFFFFF;
-      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.2);
-    }
-    .sc-dot-text {
-      position: relative;
-      z-index: 1;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-    .sc-dot.swapping .sc-dot-text {
-      opacity: 0;
-      transform: scale(0.75);
-    }
-
-    /* Inline Model Allowed Panel (Scene 3) */
-    .dash-models-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 13px;
+    .wf-meta {
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      min-width: 0;
+      gap: 1px;
     }
-    .dash-models-panel[hidden] { display: none !important; }
-    .dash-models-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 12.5px;
-      color: var(--ink);
-    }
-    .dash-models-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
-    }
-    .dm-tile {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 8px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: #F8F9FB;
-      font-size: 11.5px;
-      color: var(--ink-subtle);
+    .wf-name {
+      font-size: 15px;
+      color: var(--mode-accent);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .dm-tile.allowed {
-      background: var(--terracotta-soft);
-      border-color: #DFBDA9;
-      color: var(--terracotta);
-    }
-    .dm-check {
-      width: 14px;
-      height: 14px;
-      border-radius: 4px;
-      border: 1px solid var(--border-strong);
-      background: #FFFFFF;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 9.5px;
-      flex-shrink: 0;
-    }
-    .dm-tile.allowed .dm-check {
-      background: var(--terracotta);
-      border-color: var(--terracotta);
-      color: #FFFFFF;
-    }
-    .dm-sync-note {
-      background: var(--lcd-bg);
-      border: 1px solid var(--lcd-border);
-      border-radius: 10px;
-      padding: 8px 10px;
+    .wf-sub {
       font-size: 11.5px;
-      color: var(--lcd-ink);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .dm-sync-note span:last-child {
-      font-size: 11px;
-      color: var(--lcd-muted);
-    }
-
-    /* Mini Sage LCD Workflow Cards */
-    .dash-workflows {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .dw-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 10px 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 0;
-    }
-    .dw-head {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .dw-badge {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--terracotta);
-      color: #FFFFFF;
-      font-size: 10px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      transition: background-color 0.25s ease;
-    }
-    .dw-badge.mismatch {
-      background: #B91C1C;
-    }
-    .dw-meta {
-      min-width: 0;
-      flex: 1;
-    }
-    .dw-name {
-      font-size: 12.5px;
-      color: var(--ink);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: opacity 0.2s ease;
-    }
-    .dw-name.swapping { opacity: 0; }
-    .dw-sub {
+      color: var(--ink-muted);
       display: flex;
       align-items: center;
       gap: 5px;
-      font-size: 11px;
-      color: var(--ink-subtle);
       flex-wrap: wrap;
     }
-    .lcd-tag {
-      font-size: 10px;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: var(--terracotta-soft);
+    .wf-tag {
       color: var(--terracotta);
     }
-    .lcd-tag.warn {
-      background: #FDE8E8;
-      color: #B91C1C;
+    .wf-tag.warn {
+      color: var(--crimson);
     }
-    .dw-lcd {
+    .lcd-steps {
       background: var(--lcd-bg);
       border: 1px solid var(--lcd-border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      color: var(--lcd-ink);
+      border-radius: 12px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      font-size: 12px;
-      font-variant-numeric: tabular-nums;
+      gap: 8px;
+      flex: 1;
+      min-height: 118px;
     }
-    .dw-expr {
+    .lcd-step {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(90, 98, 86, 0.14);
+    }
+    .lcd-step:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .lcd-step-num {
+      font-size: 10px;
+      letter-spacing: 0.45px;
       color: var(--lcd-muted);
-      font-size: 11px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      text-transform: uppercase;
     }
-    .dw-ans-row {
+    .lcd-step-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .lcd-expr {
+      font-size: 14px;
+      color: var(--lcd-ink);
+      word-break: break-word;
+    }
+    .lcd-res {
+      font-size: 13px;
+      color: var(--lcd-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .wf-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-    }
-    .dw-ans-label {
-      font-size: 10px;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.58);
-      color: var(--lcd-muted);
-    }
-    .dw-ans-val {
-      font-size: 15px;
-      color: var(--lcd-ink);
-      transition: filter 0.26s ease, opacity 0.26s ease;
-    }
-    .dw-ans-val.blurred {
-      filter: blur(4.5px);
-      user-select: none;
-      opacity: 0.72;
-    }
-
-    .showcase-caption {
-      display: flex;
-      align-items: center;
       gap: 10px;
-      font-size: 13.5px;
-      color: var(--ink-muted);
-      padding: 2px 2px 0;
+      padding-top: 2px;
     }
-    .showcase-caption strong {
-      font-weight: 400;
+    .ans-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+    }
+    .wf-ans-val {
+      font-size: 20px;
       color: var(--ink);
-    }
-    .caption-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--terracotta);
-      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .teacher-features-grid {
@@ -984,47 +827,57 @@
 
     @media (max-width: 960px) {
       .hero,
-      .ipad-card,
-      .dash-main.with-models {
+      .ipad-card {
         grid-template-columns: 1fr;
       }
       .models-grid,
       .teacher-features-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .dash-workflows {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+      .solutions-grid {
+        grid-template-columns: 1fr;
       }
-      .hero { padding-top: 36px; gap: 28px; }
+      .hero { padding-top: 34px; gap: 26px; }
       .phone-frame.side-left,
       .phone-frame.side-right { transform: none; }
     }
     @media (max-width: 600px) {
       .nav-links { display: none; }
       .models-grid,
-      .teacher-features-grid,
-      .dash-workflows {
+      .teacher-features-grid {
         grid-template-columns: 1fr;
       }
       .showcase-card, .ipad-card { padding: 18px; }
+      .app-intro-stage { padding: 18px 12px 22px; }
+      .solutions-stage { padding: 10px; }
       .showcase-head .cta-row { width: 100%; }
       .showcase-head .cta-row .btn { flex: 1 1 auto; }
-      .dash-frame { padding: 10px; }
-      .dash-chart-card { padding: 10px; }
-      .showcase-stage { height: 176px; }
-      .sc-dot { width: 30px; height: 30px; font-size: 9.5px; }
+      .hero-hist-card { padding: 11px; }
+      .hero-hist-stage { height: 224px; }
+      .hero-pill-left,
+      .hero-pill-right {
+        font-size: 10px;
+        height: 24px;
+        padding: 0 7px;
+      }
+      .hero-dot {
+        width: 22px;
+        height: 22px;
+        font-size: 8px;
+      }
+      .hero-dot svg.hero-arc {
+        inset: -3px;
+        width: calc(100% + 6px);
+        height: calc(100% + 6px);
+      }
+      .hero-bucket-label { font-size: 10px; }
       .phone-showcase { gap: 8px; }
       .phone-frame { border-radius: 18px; padding: 4px; }
       .phone-frame img { border-radius: 15px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .sc-dot,
-      .sc-bucket-label,
-      .dw-ans-val,
-      .sc-dot-text,
-      .dw-name {
-        transition: none !important;
-      }
+      .hero-dot { transition: none !important; }
+      .hero-live-dot { animation: none !important; }
     }
   </style>
 </head>
@@ -1036,7 +889,7 @@
         <span>cal-fx</span>
       </a>
       <nav class="nav-links" aria-label="Main navigation">
-        <a href="#models">Models</a>
+        <a href="#models">Calculator App</a>
         <a href="#classroom">Live Classroom</a>
         <a href="#ipad">iPad Workspace</a>
         <a href="./support/">Support &amp; Privacy</a>
@@ -1046,7 +899,7 @@
   </header>
 
   <main class="container">
-    <!-- Hero -->
+    <!-- Hero: Value prop + Live Animated Classroom Histogram -->
     <section class="hero">
       <div>
         <span class="eyebrow">For Secondary School Classrooms</span>
@@ -1066,29 +919,68 @@
         </div>
       </div>
 
-      <div class="phone-showcase" aria-label="cal-fx iPhone app screenshots">
-        <figure class="phone-frame side-left" style="margin:0;">
-          <img src="./assets/screenshots/iphone-calculus-dark.png" alt="2D definite integral and summation in dark mode on fx-991EX in cal-fx" />
-        </figure>
-        <figure class="phone-frame center" style="margin:0;">
-          <img src="./assets/screenshots/iphone-calc-light.png" alt="Exact surd and fraction output on fx-991CW 2ed in cal-fx" />
-        </figure>
-        <figure class="phone-frame side-right" style="margin:0;">
-          <img src="./assets/screenshots/iphone-surd-light.png" alt="Inline cubic polynomial equation solver on fx-991CW 2ed in cal-fx" />
-        </figure>
+      <div class="hero-hist-card" aria-label="Animated preview of students engaging in a live cal-fx Classroom lesson">
+        <div class="hero-hist-top">
+          <div class="hero-hist-brand">
+            <span class="dash-mark" aria-hidden="true">fx</span>
+            <span>cal-fx Classroom</span>
+            <span class="hero-live-pill"><span class="hero-live-dot" aria-hidden="true"></span><span id="heroLiveLabel">Live · 14/16</span></span>
+          </div>
+          <div class="hero-code-box" aria-hidden="true">
+            <span class="hc-lbl">Code</span>
+            <span class="hc-val">4B-928</span>
+          </div>
+        </div>
+
+        <div class="hero-hist-stage" id="heroHistStage">
+          <svg id="heroCurveSvg" class="hero-curve-svg" preserveAspectRatio="none" aria-hidden="true">
+            <path id="heroCurveArea" fill="#F5ECE6"></path>
+            <path id="heroCurveLine" fill="none" stroke="rgba(166, 98, 56, 0.72)" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+          <div class="hero-baseline" aria-hidden="true"></div>
+          <span class="hero-pill-left" id="heroStatsPill">14/16 submitted · Peak: 55.17</span>
+          <span class="hero-pill-right">Display: 4 s.f.</span>
+          <div class="hero-dots-layer" id="heroDotsLayer"></div>
+          <div class="hero-labels-row" aria-hidden="true">
+            <span class="hero-bucket-label">45.44</span>
+            <span class="hero-bucket-label">48.2</span>
+            <span class="hero-bucket-label">51.6</span>
+            <span class="hero-bucket-label">55.17</span>
+            <span class="hero-bucket-label">62.4</span>
+          </div>
+        </div>
+
+        <div class="hero-pending-tray">
+          <span id="heroPendingLabel">⧗ Not submitted (2)</span>
+          <div class="hero-pending-dots" id="heroPendingDots"></div>
+        </div>
       </div>
     </section>
 
-    <!-- 4 Classroom Models -->
+    <!-- Introduce the Calculator App: 3 iPhones + 4 Classroom Layouts -->
     <section id="models" class="block">
       <div class="section-head">
         <div>
-          <div class="section-kicker">Four Layouts in One App</div>
-          <h2>Built Around Physical Classroom Calculators</h2>
+          <div class="section-kicker">The Calculator App</div>
+          <h2>Four Physical Classroom Calculators in One App</h2>
         </div>
         <p class="section-sub">
-          Switch seamlessly between models while keeping shared registers and familiar key placement.
+          Switch seamlessly between layouts on iPhone and iPad — keeping shared registers, natural 2D textbook math, programmable workflows, and Light/Dark themes.
         </p>
+      </div>
+
+      <div class="app-intro-stage">
+        <div class="phone-showcase" aria-label="cal-fx iPhone app screenshots">
+          <figure class="phone-frame side-left">
+            <img src="./assets/screenshots/iphone-calculus-dark.png" alt="2D definite integral and summation in dark mode on fx-991EX in cal-fx" />
+          </figure>
+          <figure class="phone-frame center">
+            <img src="./assets/screenshots/iphone-calc-light.png" alt="Exact surd and fraction output on fx-991CW 2ed in cal-fx" />
+          </figure>
+          <figure class="phone-frame side-right">
+            <img src="./assets/screenshots/iphone-surd-light.png" alt="Inline cubic polynomial equation solver on fx-991CW 2ed in cal-fx" />
+          </figure>
+        </div>
       </div>
 
       <div class="models-grid">
@@ -1130,16 +1022,15 @@
       </div>
     </section>
 
-    <!-- Live Classroom Animated Showcase -->
+    <!-- Live Classroom: Static Side-by-Side Student Solutions -->
     <section id="classroom" class="block">
-      <article class="card showcase-card" id="classroomShowcase">
+      <article class="card showcase-card">
         <div class="showcase-head">
           <div>
             <div class="section-kicker">WebRTC Live Classroom</div>
-            <h2>See Every Student's Calculation Live on One Screen</h2>
+            <h2>Compare Student Solutions Side by Side</h2>
             <p>
-              Open the teacher dashboard in any browser, project the QR code, and guide the class with
-              live clustering, blind review, mathematician aliases, and calculator model controls.
+              Select any 2–4 students from the live histogram to project their step-by-step calculator workflows together — highlighting angle settings, keystroke counts, and problem-solving methods.
             </p>
           </div>
           <div class="cta-row">
@@ -1148,134 +1039,126 @@
           </div>
         </div>
 
-        <div class="scene-controls" role="region" aria-label="Teacher dashboard feature tour">
-          <div class="scene-tabs" role="tablist" aria-label="Classroom feature scenes">
-            <button type="button" class="scene-tab active" role="tab" aria-selected="true" data-scene="0">
-              Live Curve &amp; Movement
-              <span class="scene-tab-progress" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="scene-tab" role="tab" aria-selected="false" data-scene="1">
-              Hide Values &amp; Peek
-              <span class="scene-tab-progress" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="scene-tab" role="tab" aria-selected="false" data-scene="2">
-              Aliases &amp; Freeze
-              <span class="scene-tab-progress" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="scene-tab" role="tab" aria-selected="false" data-scene="3">
-              Model Allowed &amp; Lock
-              <span class="scene-tab-progress" aria-hidden="true"></span>
-            </button>
-          </div>
-          <button type="button" id="showcasePauseBtn" class="scene-pause-btn" aria-pressed="false">Pause</button>
-        </div>
-
-        <div class="dash-frame" aria-label="Animated preview of the cal-fx teacher dashboard">
-          <div class="dash-topbar">
-            <div class="dash-brand">
-              <span class="dash-mark" aria-hidden="true">fx</span>
-              <span>cal-fx Classroom</span>
-              <span class="dash-status"><span class="dash-status-dot" aria-hidden="true"></span>Live · 4B-928</span>
-            </div>
-            <div class="dash-pills">
-              <span class="dash-pill" id="scPillLock">Lock Room</span>
-              <span class="dash-pill" id="scPillHide">Hide Values</span>
-              <span class="dash-pill" id="scPillFreeze">Freeze</span>
-              <span class="dash-pill" id="scPillAlias">Aliases</span>
-            </div>
-          </div>
-
-          <div class="dash-main" id="scDashMain">
-            <div class="dash-chart-card">
-              <div class="dash-chart-head">
-                <span>Ranked Ans (Low → High)</span>
-                <span class="dash-chart-meta">
-                  <span id="scFrozenBanner" class="dash-frozen-banner" hidden>Paused · 2 updates waiting</span>
-                  <span id="scStatsText">8/8 submitted</span>
+        <div class="solutions-stage" aria-label="Example side-by-side comparison of three student calculator solutions">
+          <div class="solutions-grid">
+            <!-- David Pang (PRGM orange) -->
+            <article class="wf-card" style="--mode-accent:#B84A00;">
+              <div class="wf-head">
+                <span class="wf-avatar">
+                  <svg class="wf-arc" viewBox="0 0 42 42" aria-hidden="true">
+                    <circle cx="21" cy="21" r="18.5" fill="none" stroke="rgba(28,27,28,0.14)" stroke-width="2"></circle>
+                    <circle cx="21" cy="21" r="18.5" fill="none" stroke="#B84A00" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="67.79 116.24" transform="rotate(-90 21 21)"></circle>
+                  </svg>
+                  DP
                 </span>
-              </div>
-
-              <div class="showcase-stage" id="scStage">
-                <svg id="showcaseCurveSvg" class="showcase-curve-svg" preserveAspectRatio="none" aria-hidden="true">
-                  <path id="showcaseCurveArea" fill="rgba(182, 116, 76, 0.14)"></path>
-                  <path id="showcaseCurveLine" fill="none" stroke="rgba(166, 98, 56, 0.72)" stroke-width="2" stroke-linecap="round"></path>
-                </svg>
-                <div class="showcase-baseline" aria-hidden="true"></div>
-                <div class="showcase-dots-layer" id="scDotsLayer"></div>
-                <div class="showcase-labels-row" id="scLabelsRow">
-                  <span class="sc-bucket-label" data-bucket="0">45.44</span>
-                  <span class="sc-bucket-label" data-bucket="1">55.17</span>
-                  <span class="sc-bucket-label" data-bucket="2">62.40</span>
+                <div class="wf-meta">
+                  <div class="wf-name">David Pang</div>
+                  <div class="wf-sub"><span>14 keystrokes</span><span>·</span><span class="wf-tag">DEG</span><span>·</span><span class="wf-tag">Uses Ans · 2 steps</span></div>
                 </div>
               </div>
-            </div>
+              <div class="lcd-steps">
+                <div class="lcd-step">
+                  <div class="lcd-step-num">Step 1</div>
+                  <div class="lcd-step-row">
+                    <span class="lcd-expr">24² × sin(70)</span>
+                    <span class="lcd-res">= 541.26</span>
+                  </div>
+                </div>
+                <div class="lcd-step">
+                  <div class="lcd-step-num">Step 2</div>
+                  <div class="lcd-step-row">
+                    <span class="lcd-expr">Ans ÷ 9.81</span>
+                    <span class="lcd-res">= 55.1715</span>
+                  </div>
+                </div>
+              </div>
+              <div class="wf-footer">
+                <span class="ans-pill">Ans</span>
+                <span class="wf-ans-val">55.1715</span>
+              </div>
+            </article>
 
-            <aside class="dash-models-panel" id="scModelsPanel" hidden aria-label="Model Allowed settings preview">
-              <div class="dash-models-head">
-                <span>Model Allowed</span>
-                <span class="lcd-tag">Min 1</span>
+            <!-- Maya Lee (COMP blue) -->
+            <article class="wf-card" style="--mode-accent:#175CD3;">
+              <div class="wf-head">
+                <span class="wf-avatar">
+                  <svg class="wf-arc" viewBox="0 0 42 42" aria-hidden="true">
+                    <circle cx="21" cy="21" r="18.5" fill="none" stroke="rgba(28,27,28,0.14)" stroke-width="2"></circle>
+                    <circle cx="21" cy="21" r="18.5" fill="none" stroke="#175CD3" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="92.02 116.24" transform="rotate(-90 21 21)"></circle>
+                  </svg>
+                  ML
+                </span>
+                <div class="wf-meta">
+                  <div class="wf-name">Maya Lee</div>
+                  <div class="wf-sub"><span>19 keystrokes</span><span>·</span><span class="wf-tag">DEG</span><span>·</span><span class="wf-tag">Uses Ans · 3 steps</span></div>
+                </div>
               </div>
-              <div class="dash-models-grid">
-                <div class="dm-tile allowed"><span class="dm-check">✓</span><span>fx-50FH II</span></div>
-                <div class="dm-tile allowed"><span class="dm-check">✓</span><span>fx-3650P II</span></div>
-                <div class="dm-tile"><span class="dm-check"></span><span>fx-991EX</span></div>
-                <div class="dm-tile"><span class="dm-check"></span><span>fx-991CW 2ed</span></div>
+              <div class="lcd-steps">
+                <div class="lcd-step">
+                  <div class="lcd-step-num">Step 1</div>
+                  <div class="lcd-step-row">
+                    <span class="lcd-expr">2 × 35</span>
+                    <span class="lcd-res">= 70</span>
+                  </div>
+                </div>
+                <div class="lcd-step">
+                  <div class="lcd-step-num">Step 2</div>
+                  <div class="lcd-step-row">
+                    <span class="lcd-expr">24² × sin(Ans)</span>
+                    <span class="lcd-res">= 541.26</span>
+                  </div>
+                </div>
+                <div class="lcd-step">
+                  <div class="lcd-step-num">Step 3</div>
+                  <div class="lcd-step-row">
+                    <span class="lcd-expr">Ans ÷ 9.81</span>
+                    <span class="lcd-res">= 55.1715</span>
+                  </div>
+                </div>
               </div>
-              <div class="dm-sync-note">
-                <span>Student app auto-switched → fx-50FH II</span>
-                <span>Room locked · Existing students can reconnect</span>
+              <div class="wf-footer">
+                <span class="ans-pill">Ans</span>
+                <span class="wf-ans-val">55.1715</span>
               </div>
-            </aside>
+            </article>
+
+            <!-- Sam Au (COMP blue, RAD warning) -->
+            <article class="wf-card" style="--mode-accent:#175CD3;">
+              <div class="wf-head">
+                <span class="wf-avatar">
+                  <svg class="wf-arc" viewBox="0 0 42 42" aria-hidden="true">
+                    <circle cx="21" cy="21" r="18.5" fill="none" stroke="rgba(28,27,28,0.14)" stroke-width="2"></circle>
+                    <circle cx="21" cy="21" r="18.5" fill="none" stroke="#175CD3" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="87.18 116.24" transform="rotate(-90 21 21)"></circle>
+                  </svg>
+                  SA
+                </span>
+                <div class="wf-meta">
+                  <div class="wf-name">Sam Au</div>
+                  <div class="wf-sub"><span>18 keystrokes</span><span>·</span><span class="wf-tag warn">RAD</span><span>·</span><span class="wf-tag">Uses Ans · 2 steps</span></div>
+                </div>
+              </div>
+              <div class="lcd-steps">
+                <div class="lcd-step">
+                  <div class="lcd-step-num">Step 1</div>
+                  <div class="lcd-step-row">
+                    <span class="lcd-expr">24² × sin(70)</span>
+                    <span class="lcd-res">= 445.79</span>
+                  </div>
+                </div>
+                <div class="lcd-step">
+                  <div class="lcd-step-num">Step 2</div>
+                  <div class="lcd-step-row">
+                    <span class="lcd-expr">Ans ÷ 9.81</span>
+                    <span class="lcd-res">= 45.4421</span>
+                  </div>
+                </div>
+              </div>
+              <div class="wf-footer">
+                <span class="ans-pill">Ans</span>
+                <span class="wf-ans-val">45.4421</span>
+              </div>
+            </article>
           </div>
-
-          <div class="dash-workflows" id="scWorkflows">
-            <article class="dw-card" data-wf="dp">
-              <div class="dw-head">
-                <span class="dw-badge">DP</span>
-                <div class="dw-meta">
-                  <div class="dw-name">David Pang</div>
-                  <div class="dw-sub"><span>15 keys</span><span class="lcd-tag">1-step</span></div>
-                </div>
-              </div>
-              <div class="dw-lcd">
-                <div class="dw-expr">24² × sin(70) ÷ 9.81</div>
-                <div class="dw-ans-row"><span class="dw-ans-label">Ans</span><span class="dw-ans-val">55.1715</span></div>
-              </div>
-            </article>
-
-            <article class="dw-card" data-wf="ml">
-              <div class="dw-head">
-                <span class="dw-badge">ML</span>
-                <div class="dw-meta">
-                  <div class="dw-name">Maya Lee</div>
-                  <div class="dw-sub"><span>19 keys</span><span class="lcd-tag">Uses Ans · 2 steps</span></div>
-                </div>
-              </div>
-              <div class="dw-lcd">
-                <div class="dw-expr">24²×sin(70) → Ans÷9.81</div>
-                <div class="dw-ans-row"><span class="dw-ans-label">Ans</span><span class="dw-ans-val">55.1715</span></div>
-              </div>
-            </article>
-
-            <article class="dw-card" data-wf="sa">
-              <div class="dw-head">
-                <span class="dw-badge mismatch" id="scSaBadge">SA</span>
-                <div class="dw-meta">
-                  <div class="dw-name" id="scSaName">Sam Au</div>
-                  <div class="dw-sub"><span id="scSaKeys">18 keys</span><span class="lcd-tag warn" id="scSaTag">RAD mode</span></div>
-                </div>
-              </div>
-              <div class="dw-lcd">
-                <div class="dw-expr" id="scSaExpr">24² × sin(70) ÷ 9.81</div>
-                <div class="dw-ans-row"><span class="dw-ans-label">Ans</span><span class="dw-ans-val" id="scSaAns">45.4423</span></div>
-              </div>
-            </article>
-          </div>
-        </div>
-
-        <div class="showcase-caption" id="scCaption">
-          <span class="caption-dot" aria-hidden="true"></span>
-          <span id="scCaptionText"><strong>Live Curve &amp; Movement:</strong> Watch dots glide between clusters as students switch RAD → DEG while the background density curve morphs smoothly.</span>
         </div>
 
         <div class="teacher-features-grid">
@@ -1361,156 +1244,91 @@
     </div>
   </footer>
 
+  <!-- Hero Live Classroom Histogram Animation -->
   <script>
     (() => {
-      const showcase = document.getElementById("classroomShowcase");
-      if (!showcase) return;
+      const stage = document.getElementById("heroHistStage");
+      const dotsLayer = document.getElementById("heroDotsLayer");
+      const curveSvg = document.getElementById("heroCurveSvg");
+      const curveArea = document.getElementById("heroCurveArea");
+      const curveLine = document.getElementById("heroCurveLine");
+      const statsPill = document.getElementById("heroStatsPill");
+      const liveLabel = document.getElementById("heroLiveLabel");
+      const pendingLabel = document.getElementById("heroPendingLabel");
+      const pendingDots = document.getElementById("heroPendingDots");
+      if (!stage || !dotsLayer || !curveSvg) return;
 
-      const stage = document.getElementById("scStage");
-      const dotsLayer = document.getElementById("scDotsLayer");
-      const curveSvg = document.getElementById("showcaseCurveSvg");
-      const curveArea = document.getElementById("showcaseCurveArea");
-      const curveLine = document.getElementById("showcaseCurveLine");
-      const labels = Array.from(document.querySelectorAll(".sc-bucket-label"));
-      const tabs = Array.from(document.querySelectorAll(".scene-tab"));
-      const pauseBtn = document.getElementById("showcasePauseBtn");
-      const dashMain = document.getElementById("scDashMain");
-      const modelsPanel = document.getElementById("scModelsPanel");
-      const statsText = document.getElementById("scStatsText");
-      const frozenBanner = document.getElementById("scFrozenBanner");
-      const pillLock = document.getElementById("scPillLock");
-      const pillHide = document.getElementById("scPillHide");
-      const pillFreeze = document.getElementById("scPillFreeze");
-      const pillAlias = document.getElementById("scPillAlias");
-      const captionText = document.getElementById("scCaptionText");
-      const ansVals = Array.from(document.querySelectorAll(".dw-ans-val"));
-
-      const wfCards = {
-        dp: {
-          badge: document.querySelector('[data-wf="dp"] .dw-badge'),
-          name: document.querySelector('[data-wf="dp"] .dw-name'),
-        },
-        ml: {
-          badge: document.querySelector('[data-wf="ml"] .dw-badge'),
-          name: document.querySelector('[data-wf="ml"] .dw-name'),
-        },
-        sa: {
-          badge: document.getElementById("scSaBadge"),
-          name: document.getElementById("scSaName"),
-          keys: document.getElementById("scSaKeys"),
-          tag: document.getElementById("scSaTag"),
-          ans: document.getElementById("scSaAns"),
-        },
+      const MODE_THEMES = {
+        COMP:  { accent: "#175CD3", bg: "#D6E6FB", ink: "#0F3B82", border: "#B9D0EE" },
+        CMPLX: { accent: "#6D28D9", bg: "#E5D7FA", ink: "#3E147A", border: "#D0BCEE" },
+        PRGM:  { accent: "#B84A00", bg: "#FFDBCB", ink: "#562000", border: "#E8C5B0" },
+        EQN:   { accent: "#B91C1C", bg: "#FEE2E2", ink: "#7F1D1D", border: "#FECACA" },
+        SD:    { accent: "#9A7200", bg: "#FEF08A", ink: "#594200", border: "#E5D46A" },
       };
 
-      const REAL_LABELS = ["45.44", "55.17", "62.40"];
-      const GROUP_LABELS = ["Group A", "Group B", "Group C"];
-
+      const BUCKETS = ["45.44", "48.2", "51.6", "55.17", "62.4"];
       const STUDENTS = [
-        { id: "sa", initials: "SA", aliasInitials: "EN", name: "Sam Au", aliasName: "Emmy Noether", keys: 18, selected: true, mismatch: true },
-        { id: "ew", initials: "EW", aliasInitials: "AH", name: "Emily Wong", aliasName: "Alan Turing", keys: 16, selected: false, mismatch: true },
-        { id: "dp", initials: "DP", aliasInitials: "LE", name: "David Pang", aliasName: "Leonhard Euler", keys: 15, selected: true, mismatch: false },
-        { id: "ml", initials: "ML", aliasInitials: "CG", name: "Maya Lee", aliasName: "Carl Gauss", keys: 19, selected: true, mismatch: false },
-        { id: "kp", initials: "KP", aliasInitials: "SR", name: "Ken Poon", aliasName: "Srinivasa Ramanujan", keys: 22, selected: false, mismatch: false },
-        { id: "tm", initials: "TM", aliasInitials: "AN", name: "Tina Ma", aliasName: "Ada Lovelace", keys: 14, selected: false, mismatch: false },
-        { id: "ap", initials: "AP", aliasInitials: "BP", name: "Alex Poon", aliasName: "Blaise Pascal", keys: 20, selected: false, mismatch: false },
-        { id: "al", initials: "AL", aliasInitials: "RF", name: "Amy Lam", aliasName: "Richard Feynman", keys: 12, selected: false, mismatch: false },
+        { id: "sa", initials: "SA", mode: "COMP",  keys: 18, selected: true  },
+        { id: "ew", initials: "EW", mode: "COMP",  keys: 19, selected: false },
+        { id: "lc", initials: "LC", mode: "COMP",  keys: 21, selected: false },
+        { id: "kt", initials: "KT", mode: "COMP",  keys: 16, selected: false },
+        { id: "jl", initials: "JL", mode: "COMP",  keys: 20, selected: false },
+        { id: "th", initials: "TH", mode: "CMPLX", keys: 17, selected: false },
+        { id: "vs", initials: "VS", mode: "CMPLX", keys: 20, selected: false },
+        { id: "ch", initials: "CH", mode: "COMP",  keys: 16, selected: false },
+        { id: "ml", initials: "ML", mode: "COMP",  keys: 19, selected: true  },
+        { id: "dp", initials: "DP", mode: "PRGM",  keys: 14, selected: true  },
+        { id: "kp", initials: "KP", mode: "PRGM",  keys: 18, selected: false },
+        { id: "nk", initials: "NK", mode: "COMP",  keys: 16, selected: false },
+        { id: "ap", initials: "AP", mode: "COMP",  keys: 17, selected: false },
+        { id: "al", initials: "AL", mode: "EQN",   keys: 15, selected: false },
+        { id: "ez", initials: "EZ", mode: "COMP",  keys: 16, selected: false },
+        { id: "mr", initials: "MR", mode: "SD",    keys: 17, selected: false },
       ];
 
-      const CAPTIONS = [
-        "<strong>Live Curve &amp; Movement:</strong> Watch dots glide between clusters as students switch RAD → DEG while the background density curve morphs smoothly.",
-        "<strong>Hide Values &amp; Peek:</strong> Values stay hidden and cards blur to stop copying — click a group once to compare, or long press to reveal its value.",
-        "<strong>Aliases &amp; Freeze:</strong> Swap real names for mathematician pseudonyms synced to calculators, and freeze submissions while new updates queue.",
-        "<strong>Model Allowed &amp; Lock:</strong> Keep students on selected calculator models (default fx-50FH II &amp; fx-3650P II) and lock the room mid-activity.",
+      // Bucket index per student (-1 = not yet submitted), 6-phase continuous classroom engagement
+      const PHASES = [
+        { sa: 0, ew: 0, lc: 0, kt: 0, jl: 0, th: 1, vs: 1, ch: 2, ml: 3, dp: 3, kp: 3, nk: 3, ap: 3, al: 4, ez: -1, mr: -1 },
+        { sa: 3, ew: 0, lc: 0, kt: 3, jl: 0, th: 1, vs: 1, ch: 2, ml: 3, dp: 3, kp: 3, nk: 3, ap: 3, al: 4, ez: 3,  mr: -1 },
+        { sa: 3, ew: 3, lc: 1, kt: 3, jl: 2, th: 3, vs: 3, ch: 2, ml: 3, dp: 3, kp: 3, nk: 3, ap: 3, al: 4, ez: 3,  mr: 2  },
+        { sa: 3, ew: 3, lc: 3, kt: 3, jl: 3, th: 3, vs: 3, ch: 4, ml: 3, dp: 4, kp: 4, nk: 3, ap: 3, al: 4, ez: 3,  mr: 3  },
+        { sa: 3, ew: 2, lc: 1, kt: 3, jl: 0, th: 1, vs: 1, ch: 2, ml: 3, dp: 3, kp: 3, nk: 3, ap: 2, al: 4, ez: 3,  mr: 2  },
+        { sa: 0, ew: 0, lc: 0, kt: 0, jl: 0, th: 1, vs: 1, ch: 2, ml: 3, dp: 3, kp: 3, nk: 3, ap: 3, al: 4, ez: 3,  mr: -1 },
       ];
 
-      const SCENE_DURATION = 4600;
-      const MID_BEAT_DELAY = 1700;
-      const CURVE_SAMPLES = 61;
-      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || false;
-
-      let activeScene = 0;
-      let saMoved = false;
-      let groupBPeeked = false;
-      let aliasesActive = false;
-      let paused = reducedMotion;
-      let hovered = false;
-      let beatTimer = null;
-      let cycleTimer = null;
-      let progressAnim = null;
-      let curveCurrent = null;
-      let curveAnimId = null;
-
-      function buildArc(keys, selected, mismatch) {
-        const ratio = Math.max(0.18, Math.min(1, keys / 24));
-        const r = 19;
-        const circ = 2 * Math.PI * r;
-        const stroke = mismatch ? "#B91C1C" : selected ? "#9A4A18" : "#475569";
-        const dash = `${(circ * ratio).toFixed(2)} ${circ.toFixed(2)}`;
-        return `<svg class="sc-arc" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="${r}" fill="none" stroke="${stroke}" stroke-opacity="0.22" stroke-width="2"/><circle cx="21" cy="21" r="${r}" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="${dash}" transform="rotate(-90 21 21)"/></svg>`;
+      function buildArc(keys, accent) {
+        const frac = Math.min(0.94, Math.max(0.2, keys / 24));
+        const r = 18.5;
+        const c = 2 * Math.PI * r;
+        const dash = (c * frac).toFixed(2);
+        return `<svg class="hero-arc" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="${r}" fill="none" stroke="rgba(28,27,28,0.12)" stroke-width="2"/><circle cx="21" cy="21" r="${r}" fill="none" stroke="${accent}" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="${dash} ${c.toFixed(2)}" transform="rotate(-90 21 21)"/></svg>`;
       }
 
       const dotEls = new Map();
       for (const s of STUDENTS) {
+        const mt = MODE_THEMES[s.mode] || MODE_THEMES.COMP;
         const d = document.createElement("div");
-        d.className = `sc-dot${s.selected ? " selected" : ""}${s.mismatch ? " mismatch" : ""}`;
-        d.innerHTML = `${buildArc(s.keys, s.selected, s.mismatch)}<span class="sc-dot-text">${s.initials}</span>`;
+        d.className = `hero-dot${s.selected ? " selected" : ""}`;
+        d.style.setProperty("--mode-accent", mt.accent);
+        d.style.setProperty("--mode-bg", mt.bg);
+        d.style.setProperty("--mode-ink", mt.ink);
+        d.style.setProperty("--mode-border", mt.border);
+        d.innerHTML = `${buildArc(s.keys, mt.accent)}<span>${s.initials}</span>`;
         dotsLayer.appendChild(d);
         dotEls.set(s.id, d);
       }
 
-      function computeBuckets() {
-        if (saMoved) {
-          return [
-            ["ew"],
-            ["dp", "ml", "kp", "tm", "ap", "sa"],
-            ["al"],
-          ];
-        }
-        return [
-          ["ew", "sa"],
-          ["dp", "ml", "kp", "tm", "ap"],
-          ["al"],
-        ];
-      }
+      const CURVE_SAMPLES = 73;
+      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || false;
+      let phaseIdx = 0;
+      let curveCurrent = null;
+      let curveAnimId = null;
 
-      function layoutDotsAndLabels() {
-        const buckets = computeBuckets();
-        const rect = dotsLayer.getBoundingClientRect();
-        const width = Math.max(200, rect.width);
-        const height = Math.max(110, rect.height);
-        const dotSize = window.innerWidth <= 600 ? 30 : 34;
-        const gap = 5;
-        const colCenters = [width * 0.1667, width * 0.5, width * 0.8333];
-
-        buckets.forEach((ids, colIdx) => {
-          const twoCol = ids.length >= 4;
-          ids.forEach((id, idx) => {
-            const el = dotEls.get(id);
-            if (!el) return;
-            let x;
-            let y;
-            if (twoCol) {
-              const col = idx % 2;
-              const row = Math.floor(idx / 2);
-              x = colCenters[colIdx] + (col === 0 ? -(dotSize + gap) / 2 : (dotSize + gap) / 2) - dotSize / 2;
-              y = height - 8 - dotSize - row * (dotSize + gap);
-            } else {
-              x = colCenters[colIdx] - dotSize / 2;
-              y = height - 8 - dotSize - idx * (dotSize + gap);
-            }
-            el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-          });
-        });
-
-        return { width, height, colCenters, counts: buckets.map((b) => b.length) };
-      }
-
-      function sampleCurve(width, colCenters, counts) {
+      function sampleCurve(width, centers, counts) {
         const maxCount = Math.max(...counts, 1);
         const anchors = [
           { x: 0, h: 0 },
-          ...counts.map((c, i) => ({ x: colCenters[i], h: c / maxCount })),
+          ...counts.map((c, i) => ({ x: centers[i], h: c / maxCount })),
           { x: width, h: 0 },
         ];
         const samples = new Array(CURVE_SAMPLES);
@@ -1530,9 +1348,10 @@
 
       function applyCurve(samples, width, height) {
         const baseY = height;
+        const maxAmp = Math.max(60, height - 56);
         const pts = samples.map((h, i) => ({
           x: (i / (CURVE_SAMPLES - 1)) * width,
-          y: baseY - 3 - h * (height - 20),
+          y: baseY - 3 - h * maxAmp,
         }));
         let lineD = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
         for (let i = 1; i < pts.length - 1; i++) {
@@ -1549,10 +1368,78 @@
         curveArea.setAttribute("d", areaD);
       }
 
-      function updateVisualStage(animate = true) {
-        const { width, height, colCenters, counts } = layoutDotsAndLabels();
-        const target = sampleCurve(width, colCenters, counts);
+      function renderPhase(animate = true) {
+        const phase = PHASES[phaseIdx];
+        const rect = dotsLayer.getBoundingClientRect();
+        const width = Math.max(220, rect.width);
+        const height = Math.max(120, rect.height);
+        const isMobile = window.innerWidth <= 600;
+        const dotSize = isMobile ? 22 : 28;
+        const gap = isMobile ? 3 : 6;
+        const centers = BUCKETS.map((_, i) => width * ((i + 0.5) / BUCKETS.length));
 
+        const grouped = BUCKETS.map(() => []);
+        const pending = [];
+        for (const s of STUDENTS) {
+          const bi = phase[s.id];
+          if (bi >= 0 && bi < BUCKETS.length) {
+            grouped[bi].push(s);
+          } else {
+            pending.push(s);
+          }
+        }
+
+        // Layout submitted dots smoothly
+        grouped.forEach((list, bi) => {
+          const twoCol = list.length >= 4;
+          list.forEach((s, idx) => {
+            const el = dotEls.get(s.id);
+            if (!el) return;
+            let x;
+            let y;
+            if (twoCol) {
+              const col = idx % 2;
+              const row = Math.floor(idx / 2);
+              x = centers[bi] + (col === 0 ? -(dotSize + gap) / 2 : (dotSize + gap) / 2) - dotSize / 2;
+              y = height - 8 - dotSize - row * (dotSize + gap);
+            } else {
+              x = centers[bi] - dotSize / 2;
+              y = height - 8 - dotSize - idx * (dotSize + gap);
+            }
+            el.style.opacity = "1";
+            el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+          });
+        });
+
+        // Hide unsubmitted dots gently
+        for (const s of pending) {
+          const el = dotEls.get(s.id);
+          if (!el) continue;
+          el.style.opacity = "0";
+          el.style.transform = `translate(${(width - dotSize) / 2}px, ${height + 16}px)`;
+        }
+
+        // Update top stats & pending tray
+        const submittedCount = STUDENTS.length - pending.length;
+        const counts = grouped.map((g) => g.length);
+        const maxCount = Math.max(...counts, 1);
+        const peakLabels = counts
+          .map((c, i) => (c === maxCount || (maxCount >= 4 && c >= maxCount * 0.6)) ? BUCKETS[i] : null)
+          .filter(Boolean)
+          .slice(0, 2);
+
+        liveLabel.textContent = `Live · ${submittedCount}/${STUDENTS.length}`;
+        statsPill.textContent = peakLabels.length > 0
+          ? `${submittedCount}/${STUDENTS.length} submitted · Peak: ${peakLabels.join(" & ")}`
+          : `${submittedCount}/${STUDENTS.length} submitted`;
+        pendingLabel.textContent = `⧗ Not submitted (${pending.length})`;
+        pendingDots.innerHTML = pending.map((s) => {
+          const mt = MODE_THEMES[s.mode] || MODE_THEMES.COMP;
+          return `<span class="hero-pending-dot" style="--mode-accent:${mt.accent};--mode-border:${mt.border};">${s.initials}</span>`;
+        }).join("");
+
+        // Animate curve
+        const target = sampleCurve(width, centers, counts);
         if (curveAnimId !== null) {
           cancelAnimationFrame(curveAnimId);
           curveAnimId = null;
@@ -1584,225 +1471,20 @@
         curveAnimId = requestAnimationFrame(tick);
       }
 
-      function applyIdentities(useAliases) {
-        const shouldAnimate = aliasesActive !== useAliases && !reducedMotion;
-        aliasesActive = useAliases;
-        const swapText = () => {
-          for (const s of STUDENTS) {
-            const dot = dotEls.get(s.id);
-            const txt = dot?.querySelector(".sc-dot-text");
-            if (txt) txt.textContent = useAliases ? s.aliasInitials : s.initials;
-          }
-          wfCards.dp.badge.textContent = useAliases ? "LE" : "DP";
-          wfCards.dp.name.textContent = useAliases ? "Leonhard Euler" : "David Pang";
-          wfCards.ml.badge.textContent = useAliases ? "CG" : "ML";
-          wfCards.ml.name.textContent = useAliases ? "Carl Gauss" : "Maya Lee";
-          wfCards.sa.badge.textContent = useAliases ? "EN" : "SA";
-          wfCards.sa.name.textContent = useAliases ? "Emmy Noether" : "Sam Au";
-        };
-        if (!shouldAnimate) {
-          swapText();
-          return;
-        }
-        dotEls.forEach((d) => d.classList.add("swapping"));
-        wfCards.dp.name.classList.add("swapping");
-        wfCards.ml.name.classList.add("swapping");
-        wfCards.sa.name.classList.add("swapping");
-        window.setTimeout(() => {
-          swapText();
-          dotEls.forEach((d) => d.classList.remove("swapping"));
-          wfCards.dp.name.classList.remove("swapping");
-          wfCards.ml.name.classList.remove("swapping");
-          wfCards.sa.name.classList.remove("swapping");
-        }, 160);
-      }
-
-      function syncSaCard(moved) {
-        const saDot = dotEls.get("sa");
-        if (saDot) {
-          saDot.classList.toggle("mismatch", !moved);
-          const arcEl = saDot.querySelector("svg.sc-arc");
-          if (arcEl) {
-            arcEl.outerHTML = buildArc(moved ? 14 : 18, true, !moved);
-          }
-        }
-        wfCards.sa.badge.classList.toggle("mismatch", !moved);
-        wfCards.sa.keys.textContent = moved ? "14 keys" : "18 keys";
-        wfCards.sa.tag.textContent = moved ? "DEG · 1-step" : "RAD mode";
-        wfCards.sa.tag.classList.toggle("warn", !moved);
-        wfCards.sa.ans.textContent = moved ? "55.1715" : "45.4423";
-      }
-
-      function syncLabels() {
-        const isBlind = activeScene === 1;
-        labels.forEach((lbl, idx) => {
-          lbl.classList.remove("hidden-val", "peeked-val", "pressing");
-          if (isBlind) {
-            if (idx === 1 && groupBPeeked) {
-              lbl.textContent = REAL_LABELS[idx];
-              lbl.classList.add("peeked-val");
-            } else {
-              lbl.textContent = GROUP_LABELS[idx];
-              lbl.classList.add("hidden-val");
-            }
-          } else {
-            lbl.textContent = REAL_LABELS[idx];
-          }
-        });
-      }
-
-      function clearTimers() {
-        if (beatTimer !== null) {
-          window.clearTimeout(beatTimer);
-          beatTimer = null;
-        }
-        if (cycleTimer !== null) {
-          window.clearTimeout(cycleTimer);
-          cycleTimer = null;
-        }
-        if (progressAnim) {
-          progressAnim.cancel();
-          progressAnim = null;
-        }
-      }
-
-      function scheduleAutoAdvance() {
-        if (paused || hovered || reducedMotion) return;
-        const activeBar = tabs[activeScene]?.querySelector(".scene-tab-progress");
-        if (activeBar && activeBar.animate) {
-          progressAnim = activeBar.animate(
-            [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
-            { duration: SCENE_DURATION, easing: "linear", fill: "forwards" }
-          );
-        }
-        cycleTimer = window.setTimeout(() => {
-          setScene((activeScene + 1) % 4);
-        }, SCENE_DURATION);
-      }
-
-      function setScene(index) {
-        clearTimers();
-        activeScene = index;
-        tabs.forEach((t, i) => {
-          const isAct = i === index;
-          t.classList.toggle("active", isAct);
-          t.setAttribute("aria-selected", String(isAct));
-        });
-
-        captionText.innerHTML = CAPTIONS[index];
-
-        // Toolbar pill highlights
-        pillLock.className = `dash-pill${index === 3 ? " amber-active" : ""}`;
-        pillLock.textContent = index === 3 ? "🔒 Room Locked" : "Lock Room";
-
-        pillHide.className = `dash-pill${index === 1 ? " sage-active" : ""}`;
-        pillHide.textContent = index === 1 ? "Reveal Values" : "Hide Values";
-
-        pillFreeze.className = `dash-pill${index === 2 ? " amber-active" : ""}`;
-        pillFreeze.textContent = index === 2 ? "Frozen · +2" : "Freeze";
-
-        pillAlias.className = `dash-pill${index === 2 ? " terracotta-active" : ""}`;
-        pillAlias.textContent = index === 2 ? "Aliases On" : "Aliases";
-
-        frozenBanner.hidden = index !== 2;
-        statsText.textContent = index === 1 ? "8/8 submitted · Values hidden" : "8/8 submitted";
-
-        // Model Allowed side panel
-        const showModels = index === 3;
-        dashMain.classList.toggle("with-models", showModels);
-        modelsPanel.hidden = !showModels;
-
-        // Reset scene-specific sub-states
-        groupBPeeked = false;
-        saMoved = index === 1 || index === 2;
-        syncSaCard(saMoved);
-        applyIdentities(index === 2);
-
-        // Blur workflow card values in Hide Values scene
-        ansVals.forEach((v) => v.classList.toggle("blurred", index === 1));
-        syncLabels();
-
-        // Update dots and curve (wait a frame when grid width changes for Model Allowed panel)
-        requestAnimationFrame(() => {
-          updateVisualStage(true);
-        });
-
-        // Mid-scene signature animation beats
-        if (index === 0) {
-          beatTimer = window.setTimeout(() => {
-            saMoved = true;
-            syncSaCard(true);
-            updateVisualStage(true);
-          }, MID_BEAT_DELAY);
-        } else if (index === 1) {
-          beatTimer = window.setTimeout(() => {
-            const grpB = labels[1];
-            if (!grpB || activeScene !== 1) return;
-            grpB.classList.add("pressing");
-            beatTimer = window.setTimeout(() => {
-              if (activeScene !== 1) return;
-              groupBPeeked = true;
-              syncLabels();
-            }, 460);
-          }, MID_BEAT_DELAY - 200);
-        }
-
-        scheduleAutoAdvance();
-      }
-
-      tabs.forEach((tab) => {
-        tab.addEventListener("click", () => {
-          setScene(Number(tab.dataset.scene));
-        });
-      });
-
-      pauseBtn.addEventListener("click", () => {
-        paused = !paused;
-        pauseBtn.textContent = paused ? "Play" : "Pause";
-        pauseBtn.setAttribute("aria-pressed", String(paused));
-        if (paused) {
-          if (cycleTimer !== null) {
-            window.clearTimeout(cycleTimer);
-            cycleTimer = null;
-          }
-          if (progressAnim) {
-            progressAnim.cancel();
-            progressAnim = null;
-          }
-        } else {
-          scheduleAutoAdvance();
-        }
-      });
-
-      showcase.addEventListener("mouseenter", () => {
-        hovered = true;
-        if (cycleTimer !== null) {
-          window.clearTimeout(cycleTimer);
-          cycleTimer = null;
-        }
-        if (progressAnim) {
-          progressAnim.cancel();
-          progressAnim = null;
-        }
-      });
-      showcase.addEventListener("mouseleave", () => {
-        hovered = false;
-        if (!paused) scheduleAutoAdvance();
-      });
-
       if (typeof ResizeObserver !== "undefined") {
-        const ro = new ResizeObserver(() => updateVisualStage(false));
+        const ro = new ResizeObserver(() => renderPhase(false));
         ro.observe(stage);
       } else {
-        window.addEventListener("resize", () => updateVisualStage(false));
+        window.addEventListener("resize", () => renderPhase(false));
       }
 
-      if (reducedMotion) {
-        pauseBtn.textContent = "Play";
-        pauseBtn.setAttribute("aria-pressed", "true");
+      renderPhase(false);
+      if (!reducedMotion) {
+        window.setInterval(() => {
+          phaseIdx = (phaseIdx + 1) % PHASES.length;
+          renderPhase(true);
+        }, 1700);
       }
-
-      setScene(0);
     })();
   </script>
 </body>
