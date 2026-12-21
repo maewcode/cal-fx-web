@@ -536,9 +536,9 @@
       pointer-events: none;
       border-radius: 10px 10px 0 0;
       background-image:
-        linear-gradient(to right, rgba(28, 27, 28, 0.065) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(28, 27, 28, 0.065) 1px, transparent 1px);
-      background-size: 24px 24px;
+        linear-gradient(to right, rgba(166, 98, 56, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(166, 98, 56, 0.16) 1px, transparent 1px);
+      background-size: 16px 16px;
       background-position: left bottom;
     }
     .density-svg {
@@ -653,19 +653,19 @@
     }
     .room-locked-note[hidden] { display: none !important; }
 
-    /* Student Initial Circles */
+    /* Student Initial Circles (tinted by calculator mode theme color) */
     .student-dot {
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      border: 1.5px solid transparent;
+      border: 1.5px solid var(--mode-border, transparent);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-size: 11.5px;
       letter-spacing: 0.2px;
-      background: var(--neutral-circle);
-      color: var(--neutral-circle-ink);
+      background: var(--mode-bg, var(--neutral-circle));
+      color: var(--mode-ink, var(--neutral-circle-ink));
       cursor: pointer;
       transition: transform 0.1s ease, box-shadow 0.14s ease;
       position: relative;
@@ -683,32 +683,30 @@
       overflow: visible;
     }
     .student-dot.angle-mismatch {
-      background: var(--crimson-soft);
-      color: var(--crimson);
-      border-color: #EFA8A5;
+      border-color: var(--crimson);
     }
     .student-dot.selected {
-      background: var(--terracotta);
+      background: var(--mode-accent, var(--terracotta));
       color: #FFFFFF;
       border-color: #FFFFFF;
-      box-shadow: 0 0 0 2px var(--terracotta);
+      box-shadow: 0 0 0 2px var(--mode-accent, var(--terracotta));
     }
     .student-dot.selected.angle-mismatch {
-      background: var(--crimson);
-      color: #FFFFFF;
-      border-color: #FFFFFF;
       box-shadow: 0 0 0 2px var(--crimson);
     }
     .student-dot.pending {
       background: #FFFFFF;
-      border: 1.5px dashed var(--border-strong);
-      color: var(--ink-muted);
+      border: 1.5px dashed var(--mode-border, var(--border-strong));
+      color: var(--mode-accent, var(--ink-muted));
       cursor: default;
       width: 30px;
       height: 30px;
       font-size: 10.5px;
     }
     .student-dot.pending:hover { transform: none; }
+    .wf-student-name {
+      color: var(--mode-accent, var(--ink-muted));
+    }
 
     /* Count-only cluster bubble & bucket interactive labels */
     .count-bubble {
@@ -1320,7 +1318,7 @@
         <div class="chart-and-other">
           <div id="chartStage" class="chart-stage">
             <svg id="densitySvg" class="density-svg" preserveAspectRatio="none">
-              <path id="densityAreaPath" fill="rgba(182, 116, 76, 0.14)"></path>
+              <path id="densityAreaPath" fill="#F5ECE6"></path>
               <path id="densityLinePath" fill="none" stroke="rgba(166, 98, 56, 0.72)" stroke-width="2" stroke-linecap="round"></path>
             </svg>
             <div id="bucketsRow" class="buckets-row"></div>
@@ -1784,6 +1782,47 @@
         "fx-991CW 2ed": "991CW",
       };
 
+      const MODE_THEMES = {
+        "COMP":   { accent: "#175CD3", bg: "#D6E6FB", ink: "#0F3B82", border: "#B9D0EE" },
+        "CALC":   { accent: "#175CD3", bg: "#D6E6FB", ink: "#0F3B82", border: "#B9D0EE" },
+        "CMPLX":  { accent: "#6D28D9", bg: "#E5D7FA", ink: "#3E147A", border: "#D0BCEE" },
+        "COMPLEX":{ accent: "#6D28D9", bg: "#E5D7FA", ink: "#3E147A", border: "#D0BCEE" },
+        "BASE-N": { accent: "#0F766E", bg: "#CCF2EE", ink: "#0B4F4A", border: "#A8DDD8" },
+        "BASE":   { accent: "#0F766E", bg: "#CCF2EE", ink: "#0B4F4A", border: "#A8DDD8" },
+        "SD":     { accent: "#9A7200", bg: "#FEF08A", ink: "#594200", border: "#E5D46A" },
+        "STAT":   { accent: "#9A7200", bg: "#FEF08A", ink: "#594200", border: "#E5D46A" },
+        "REG":    { accent: "#BE185D", bg: "#FCE7F3", ink: "#831843", border: "#F5B8D8" },
+        "PRGM":   { accent: "#B84A00", bg: "#FFDBCB", ink: "#562000", border: "#E8C5B0" },
+        "PROG":   { accent: "#B84A00", bg: "#FFDBCB", ink: "#562000", border: "#E8C5B0" },
+        "MATRIX": { accent: "#4338CA", bg: "#E0E7FF", ink: "#312E81", border: "#C7D2FE" },
+        "VECTOR": { accent: "#0369A1", bg: "#E0F2FE", ink: "#0C4A6E", border: "#BAE6FD" },
+        "DIST":   { accent: "#A21CAF", bg: "#FAE8FF", ink: "#701A75", border: "#F0ABFC" },
+        "SHEET":  { accent: "#15803D", bg: "#DCFCE7", ink: "#14532D", border: "#BBF7D0" },
+        "TABLE":  { accent: "#4D7C0F", bg: "#ECFCCB", ink: "#365314", border: "#D9F99D" },
+        "EQN":    { accent: "#B91C1C", bg: "#FEE2E2", ink: "#7F1D1D", border: "#FECACA" },
+        "INEQ":   { accent: "#C2410C", bg: "#FFEDD5", ink: "#7C2D12", border: "#FED7AA" },
+        "RATIO":  { accent: "#0891B2", bg: "#CFFAFE", ink: "#164E63", border: "#A5F3FC" },
+        "MBOX":   { accent: "#854D27", bg: "#EED9C4", ink: "#4E2B12", border: "#DEC4AD" },
+      };
+
+      function modeThemeFor(mode) {
+        const key = String(mode || "COMP").trim().toUpperCase();
+        return MODE_THEMES[key] || MODE_THEMES.COMP;
+      }
+
+      function applyModeVars(node, mode) {
+        const mt = modeThemeFor(mode);
+        node.style.setProperty("--mode-accent", mt.accent);
+        node.style.setProperty("--mode-bg", mt.bg);
+        node.style.setProperty("--mode-ink", mt.ink);
+        node.style.setProperty("--mode-border", mt.border);
+      }
+
+      function modeStyleAttr(mode) {
+        const mt = modeThemeFor(mode);
+        return `--mode-accent:${mt.accent};--mode-bg:${mt.bg};--mode-ink:${mt.ink};--mode-border:${mt.border};`;
+      }
+
       const ICONS = {
         qr: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h7"/></svg>`,
         unlock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg>`,
@@ -2018,35 +2057,35 @@
           make("s-an", "AN", "Alex Ng", 45.4421, "45.4421", "RAD", 23, radSteps),
 
           // Isolated 48.20 (2 students)
-          make("s-th", "TH", "Toby Ho", 48.20, "48.20", "DEG", 17, [{ expr: "24² × sin(60) ÷ 10.35", result: "48.20" }]),
-          make("s-vs", "VS", "Vivian Siu", 48.20, "48.20", "DEG", 20, [{ expr: "48.2", result: "48.20" }]),
+          make("s-th", "TH", "Toby Ho", 48.20, "48.20", "DEG", 17, [{ expr: "24² × sin(60) ÷ 10.35", result: "48.20" }], { mode: "CMPLX" }),
+          make("s-vs", "VS", "Vivian Siu", 48.20, "48.20", "DEG", 20, [{ expr: "48.2", result: "48.20" }], { mode: "CMPLX" }),
 
           // Isolated 51.60 (1 student)
           make("s-ch", "CH", "Chris Hui", 51.60, "51.60", "DEG", 16, [{ expr: "576 × 0.896 ÷ 10", result: "51.60" }]),
 
           // Peak 55.17 (DEG correct = 12 students)
           make("s-ml", "ML", "Maya Lee", 55.1715, "55.1715", "DEG", 19, twoStepSteps),
-          make("s-dp", "DP", "David Pang", 55.1715, "55.1715", "DEG", 14, fastSteps),
+          make("s-dp", "DP", "David Pang", 55.1715, "55.1715", "DEG", 14, fastSteps, { mode: "PRGM" }),
           make("s-nk", "NK", "Noah Kwok", 55.1715, "55.1715", "DEG", 16, fastSteps),
           make("s-ap", "AP", "Amy Poon", 55.1715, "55.1715", "DEG", 17, fastSteps),
           make("s-rj", "RJ", "Ryan Jim", 55.1715, "55.1715", "DEG", 18, fastSteps),
-          make("s-kp", "KP", "Kelly Pak", 55.1715, "55.1715", "DEG", 18, twoStepSteps),
+          make("s-kp", "KP", "Kelly Pak", 55.1715, "55.1715", "DEG", 18, twoStepSteps, { mode: "PRGM" }),
           make("s-tm", "TM", "Tessa Mak", 55.1715, "55.1715", "DEG", 20, fastSteps),
           make("s-gh", "GH", "Gavin Ho", 55.1715, "55.1715", "DEG", 21, twoStepSteps),
           make("s-bm", "BM", "Ben Mok", 55.1715, "55.1715", "DEG", 19, fastSteps),
-          make("s-ol", "OL", "Olivia Lau", 55.1715, "55.1715", "DEG", 22, fastSteps),
+          make("s-ol", "OL", "Olivia Lau", 55.1715, "55.1715", "DEG", 22, fastSteps, { mode: "PRGM" }),
           make("s-zy", "ZY", "Zoe Yip", 55.1715, "55.1715", "DEG", 15, fastSteps),
           make("s-hk", "HK", "Henry Ko", 55.1715, "55.1715", "DEG", 19, twoStepSteps),
 
           // Outlier 68.90 (1 student)
-          make("s-al", "AL", "Aaron Lo", 68.90, "68.90", "DEG", 15, [{ expr: "24² ÷ 8.36", result: "68.90" }]),
+          make("s-al", "AL", "Aaron Lo", 68.90, "68.90", "DEG", 15, [{ expr: "24² ÷ 8.36", result: "68.90" }], { mode: "EQN" }),
 
           // One more near 55.17 -> 24 submitted total
           make("s-wy", "WY", "Wendy Yu", 55.1715, "55.1715", "DEG", 17, fastSteps),
 
           // Not submitted (2 students)
           make("s-ez", "EZ", "Ethan Zhou", null, "", "DEG", 0, [], { submitted: false }),
-          make("s-mr", "MR", "Mia Ren", null, "", "DEG", 0, [], { submitted: false }),
+          make("s-mr", "MR", "Mia Ren", null, "", "DEG", 0, [], { submitted: false, mode: "SD" }),
         ];
       }
 
@@ -2295,15 +2334,15 @@
         return `Group ${idx + 1}`;
       }
 
-      function buildArcSVG(keystrokes, maxKeys, isSelected, isMismatch) {
+      function buildArcSVG(keystrokes, maxKeys, isSelected, isMismatch, modeAccent) {
         if (!state.showKeystrokeArc || !keystrokes || keystrokes <= 0) return "";
         const denom = Math.max(24, maxKeys || 24);
         const frac = Math.min(0.94, Math.max(0.16, keystrokes / denom));
         const r = 18.5;
         const c = 2 * Math.PI * r;
         const dash = (c * frac).toFixed(2);
-        const trackColor = isSelected ? "rgba(154,74,24,0.22)" : "rgba(74,85,104,0.16)";
-        const arcColor = isMismatch ? "#C0392B" : (isSelected ? "#9A4A18" : "#64748B");
+        const trackColor = isSelected ? "rgba(28,27,28,0.16)" : "rgba(74,85,104,0.16)";
+        const arcColor = isMismatch ? "#C0392B" : (modeAccent || "#64748B");
         return `<svg class="dot-arc" viewBox="0 0 42 42" aria-hidden="true">
           <circle cx="21" cy="21" r="${r}" fill="none" stroke="${trackColor}" stroke-width="2" />
           <circle cx="21" cy="21" r="${r}" fill="none" stroke="${arcColor}" stroke-width="2.2" stroke-linecap="round"
@@ -2407,8 +2446,9 @@
           const namePart = idInfo.name ? ` · ${escapeHtml(idInfo.name)}` : "";
           const keyPart = s.keystrokes > 0 ? `${s.keystrokes} keys` : "";
           const warnPart = isMismatch ? ` · ${s.angleUnit}` : "";
+          const mt = modeThemeFor(s.mode);
           row.innerHTML = `
-            <span><strong>${escapeHtml(idInfo.initials)}</strong>${namePart}</span>
+            <span style="color:${mt.accent}"><strong>${escapeHtml(idInfo.initials)}</strong>${namePart}</span>
             <span class="cluster-member-meta">${escapeHtml(keyPart + warnPart)}${isSelected ? " ✓" : ""}</span>
           `;
           row.addEventListener("click", (e) => {
@@ -2708,14 +2748,16 @@
                 const idInfo = displayIdentity(s);
                 const isSelected = state.selectedIds.includes(s.id);
                 const isMismatch = state.highlightAngleMismatch && s.angleUnit && s.angleUnit !== domAngle;
+                const mt = modeThemeFor(s.mode);
                 const dot = document.createElement("button");
                 dot.type = "button";
                 dot.dataset.studentId = s.id;
                 dot.className = `student-dot${isMismatch ? " angle-mismatch" : ""}${isSelected ? " selected" : ""}`;
+                applyModeVars(dot, s.mode);
                 const stepsCount = Array.isArray(s.steps) ? s.steps.length : 0;
                 const ansText = (state.hideValues && !isPeeked) ? groupLabelForIndex(bucketIdx) : s.ansFormatted;
-                dot.title = `${idInfo.name || idInfo.initials} · ${ansText} · ${s.keystrokes || 0} keystrokes · ${stepsCount} steps (${s.angleUnit || "DEG"})`;
-                dot.innerHTML = `${buildArcSVG(s.keystrokes, maxClassKeys, isSelected, isMismatch)}<span>${escapeHtml(idInfo.initials)}</span>`;
+                dot.title = `${idInfo.name || idInfo.initials} · ${s.mode || "COMP"} · ${ansText} · ${s.keystrokes || 0} keystrokes · ${stepsCount} steps (${s.angleUnit || "DEG"})`;
+                dot.innerHTML = `${buildArcSVG(s.keystrokes, maxClassKeys, isSelected, isMismatch, mt.accent)}<span>${escapeHtml(idInfo.initials)}</span>`;
                 dot.addEventListener("click", () => toggleStudentSelection(s.id));
                 stack.appendChild(dot);
               }
@@ -2801,8 +2843,9 @@
           const dot = document.createElement("span");
           dot.dataset.studentId = s.id;
           dot.className = "student-dot pending";
+          applyModeVars(dot, s.mode);
           dot.textContent = idInfo.initials;
-          dot.title = `${idInfo.name || idInfo.initials} — not yet submitted for Q${state.round}`;
+          dot.title = `${idInfo.name || idInfo.initials} · ${s.mode || "COMP"} — not yet submitted for Q${state.round}`;
           el.pendingDots.appendChild(dot);
         }
 
@@ -2979,13 +3022,14 @@
               </div>
             `).join("");
 
+          const mt = modeThemeFor(s.mode);
           const keyLabel = s.keystrokes > 0 ? `${s.keystrokes} keystrokes` : "Synced";
-          const nameLine = idInfo.name ? `<span>${escapeHtml(idInfo.name)} ·</span>` : "";
+          const nameLine = idInfo.name ? `<span class="wf-student-name" style="color:${mt.accent}">${escapeHtml(idInfo.name)}</span><span> ·</span>` : "";
 
           card.innerHTML = `
             <div class="wf-head">
               <div class="wf-id">
-                <span class="student-dot selected${isMismatch ? " angle-mismatch" : ""}" style="cursor:default;box-shadow:none;">${buildArcSVG(s.keystrokes, maxClassKeys, true, isMismatch)}<span>${escapeHtml(idInfo.initials)}</span></span>
+                <span class="student-dot selected${isMismatch ? " angle-mismatch" : ""}" style="${modeStyleAttr(s.mode)}cursor:default;box-shadow:none;">${buildArcSVG(s.keystrokes, maxClassKeys, true, isMismatch, mt.accent)}<span>${escapeHtml(idInfo.initials)}</span></span>
                 <div class="wf-meta">
                   <div class="wf-primary">${escapeHtml(keyLabel)}</div>
                   <div class="wf-secondary">${nameLine}<span class="wf-tag${tag.warn ? " warn" : ""}">${escapeHtml(tag.text)}</span></div>
